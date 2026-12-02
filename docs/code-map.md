@@ -45,7 +45,7 @@
     "js/common.js": "5a6d0b1a6492e33196c0a09fec99b821f8acffee0c394584b5b787664cf84219",
     "js/projects.js": "600890147e629dcf1c58e151a90e1efdb86d7b42989652bace3716495d2c0868",
     "js/script.js": "185c7f581701cd589716ecf713d98b4800c8e42ae68121077f4501de503a5154",
-    "js/skills.js": "5474124b1599bc0f33eb91a08542bff9077b1bbf1feab5b778a78a6820cb88c6"
+    "js/skills.js": "d010043bd2fb8f527b5bdbb8417f9a3b7848b2c8e094882387676c0bc18dc291"
   }
 }
 <!-- code-map-review:end -->

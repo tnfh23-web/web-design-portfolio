@@ -28,6 +28,7 @@ export function setupSkills(ui) {
   let frame = 0;
   let previous = 0;
   let accumulator = 0;
+  let sinceDisturbance = 0;
   let alive = false;
   const timestep = 1000 / 60;
 
@@ -82,6 +83,7 @@ export function setupSkills(ui) {
     });
     item.body = body;
     item.queued = false;
+    sinceDisturbance = 0;
     tag.dataset.state = fall ? 'falling' : 'settled';
     Composite.add(engine.world, body);
     if (fall) {
@@ -103,10 +105,16 @@ export function setupSkills(ui) {
     while (accumulator >= timestep) {
       Engine.update(engine, timestep);
       accumulator -= timestep;
+      sinceDisturbance += timestep;
     }
+    if (grabbed) sinceDisturbance = 0;
+    const atRest = sinceDisturbance > 2650 && items.every(({ body }) =>
+      !body || body.speed < .85 && body.angularSpeed < .016);
+    const stopDrift = !grabbed && (atRest || sinceDisturbance > 4300);
     alive = Boolean(grabbed);
     for (const item of items) {
       if (!item.body) continue;
+      if (stopDrift && !item.body.isSleeping) Sleeping.set(item.body, true);
       if (!item.body.isSleeping) alive = true;
       else if (item.tag.dataset.state === 'falling') item.tag.dataset.state = 'settled';
       paint(item);
@@ -185,6 +193,7 @@ export function setupSkills(ui) {
     if (!grabbed || grabbed.pointer !== pointer) return;
     const { joint, item, time, vx, vy } = grabbed;
     grabbed = null;
+    sinceDisturbance = 0;
     const { body, tag } = item;
     Composite.remove(engine.world, joint);
     tag.setAttribute('aria-grabbed', 'false');
@@ -209,6 +218,7 @@ export function setupSkills(ui) {
       if (!direction) return;
       event.preventDefault();
       const speed = event.shiftKey ? 8 : 4;
+      sinceDisturbance = 0;
       Sleeping.set(item.body, false);
       Body.setVelocity(item.body, { x: direction[0] * speed, y: direction[1] * speed });
       start();
