@@ -1,19 +1,7 @@
-# 웹디자인 포트폴리오
+# 윤수로 웹디자인 포트폴리오
 
-윤수로의 `포트폴리오-v2.1` Figma 시안을 구현한 정적 사이트입니다. 9개 프로젝트 정보는 `js/projects.js`에 있습니다.
+**I give every detail a reason to be there.**
 
-## 로컬에서 열기
+디자인 작업대의 도구와 표시를 가져와, 웹·UI/UX 디자인과 퍼블리싱 작업을 탐색하는 화면을 만들었습니다. 도트 격자는 화면의 기준을 잡고, 네모난 꼭짓점과 각괄호는 지금 보고 있는 대상을 가리킵니다. 잘린 모서리는 버튼과 패널, 스킬 태그를 하나의 시각 언어로 묶습니다.
 
-```powershell
-python -m http.server 4174
-```
-
-[로컬 미리보기](http://127.0.0.1:4174/)에서 확인할 수 있습니다. 파일 역할과 동작 흐름은 [코드 맵](docs/code-map.md)에 정리했습니다.
-
-## 인터랙션 레퍼런스
-
-- 메뉴·액션의 글자 디코딩과 사선 호버, 오른쪽 상세 패널의 순차 등장, 짧은 UI 효과음. [Hubtown](https://hubtown.co.in/projects/hubtown-heaven/)
-- 스크롤에 따라 중앙 작품과 양옆 정보가 바뀌는 WORK 릴. [Obys](https://obys.agency/)
-- 페이지 하단에서 낙하하고 포인터로 던질 수 있는 스킬 태그. [Second Penguin](https://secondpenguin.agency/about)
-
-Satoshi 웹폰트는 [Fontshare의 ITF Free Font License](https://www.fontshare.com/licenses/itf-ffl)를 따릅니다. 나머지 폰트의 라이선스는 `assets/fonts/`에 있습니다.
+첫 화면의 그래픽은 흑백으로 흐르다가 포인터가 닿은 한 장만 원래 색을 되찾습니다. WORK에서는 아홉 작품이 화면 중앙을 지나며 차례로 선명해지고, 클릭하면 그 작업의 맥락을 볼 수 있습니다. 마지막에는 스킬 태그를 직접 집고 던질 수 있어, 포트폴리오에서 소개한 인터랙션을 화면 안에서 경험할 수 있습니다.

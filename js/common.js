@@ -59,6 +59,9 @@
     observeEntrance(units, (node, passed) => {
       if (passed) node.classList.add('is-past');
       node.classList.add('is-visible');
+      if (!passed && node.dataset.reveal === 'title') {
+        decode(node, { duration: 740, delay: Number(node.dataset.delay) || 0 });
+      }
     });
     document.addEventListener('focusin', event => {
       event.target.closest('[data-reveal]')?.classList.add('is-visible');
@@ -87,60 +90,103 @@
 
   const audioButton = document.querySelector('.sound');
   const labels = new WeakMap();
-  const glyphs = 'ABCDFHJKLMNPRSTUVXZ0123456789';
+  const glyphs = 'ADEFHKNPRSTXZ047';
 
-  function decorateLabel(element) {
-    if (!element || labels.has(element)) return;
-    const original = document.createElement('span');
+  function decode(element, { duration = 340, delay = 0 } = {}) {
+    const { real, effect } = prepareLabel(element);
+    const state = labels.get(element);
+    const generation = ++state.generation;
+    const characters = Array.from(real.textContent.trim());
+    const start = performance.now() + delay;
+    let lastCycle = -1;
+    function update(time) {
+      if (generation !== state.generation) return;
+      const progress = (time - start) / duration;
+      if (progress >= 1) {
+        element.classList.remove('is-scanning');
+        return;
+      }
+      if (progress >= 0) {
+        const cycle = Math.floor((time - start) / 39);
+        if (cycle !== lastCycle) {
+          lastCycle = cycle;
+          element.classList.add('is-scanning');
+          effect.textContent = characters.map((character, index) => {
+            const release = .12 + ((index * 11 + 5) % 17) / 22;
+            if (!/[\p{L}\p{N}]/u.test(character) || progress > release) return character;
+            return glyphs[(index * 13 + cycle * 7) % glyphs.length];
+          }).join('');
+        }
+      }
+      requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  }
+
+  function prepareLabel(element) {
+    const known = labels.get(element);
+    if (known?.real.parentElement === element) return known;
+    if (known) known.generation++;
+    element.classList.remove('is-scanning');
+    const real = document.createElement('span');
+    real.className = 'scan-original';
+    real.append(...element.childNodes);
     const effect = document.createElement('span');
-    original.textContent = element.textContent.trim();
     effect.setAttribute('aria-hidden', 'true');
     effect.className = 'scan-overlay';
     element.classList.add('scan-label');
-    element.replaceChildren(original, effect);
-    labels.set(element, original);
-    let generation = 0;
+    element.replaceChildren(real, effect);
+    const state = { real, effect, generation: 0 };
+    labels.set(element, state);
+    return state;
+  }
+
+  function decorateLabel(element) {
+    if (!element) return;
     const control = element.closest('button,a');
+    if (element === control) {
+      const inner = document.createElement('span');
+      inner.append(...element.childNodes);
+      element.append(inner);
+      element = inner;
+    }
+    const state = prepareLabel(element);
+    if (state.bound) return;
+    state.bound = true;
     const finish = () => {
-      generation++;
+      state.generation++;
       element.classList.remove('is-scanning');
     };
-    function scan() {
-      const text = original.textContent;
-      const started = performance.now();
-      const key = ++generation;
-      element.classList.add('is-scanning');
-      function step(time) {
-        if (key !== generation) return;
-        const progress = Math.max(0, (time - started) / 244);
-        if (progress >= 1) return finish();
-        const locked = Math.floor(text.length * progress);
-        const cycle = Math.floor(progress * 9);
-        effect.textContent = Array.from(text, (character, index) => {
-          if (index < locked || !/[A-Za-z]/.test(character)) return character;
-          return glyphs[(index * 13 + cycle * 7) % glyphs.length];
-        }).join('');
-        requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    }
-    control?.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') scan(); });
+    control?.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'touch') decode(element);
+    });
     control?.addEventListener('pointerleave', finish);
-    control?.addEventListener('focus', () => { if (control.matches(':focus-visible')) scan(); });
+    control?.addEventListener('focus', () => { if (control.matches(':focus-visible')) decode(element); });
     control?.addEventListener('blur', finish);
+    return element;
+  }
+
+  function playPanelIntro(dialog) {
+    for (const [query, delay] of [['[data-detail-type]', 190], ['#project-title', 310]]) {
+      decode(dialog.querySelector(query), { duration: 540, delay });
+    }
   }
 
   const soundLabel = audioButton.querySelector('span');
   document.querySelectorAll('.site-header nav a,.brand span,.sound > span,.contact-links > a,.back-top span').forEach(decorateLabel);
+  const music = new window.Audio('assets/audio/workbench-loop.wav');
+  music.preload = 'none';
+  music.loop = true;
+  music.volume = .75;
   let audio = null;
   let enabled = false;
   let lastHover = 0;
   const sounds = {
-    hover: [720, 420, .038, .033, 'triangle'],
-    select: [176, 106, .13, .079, 'triangle'],
-    drawer: [190, 69, .22, .065, 'sine'],
-    close: [134, 72, .12, .063, 'triangle'],
-    release: [310, 112, .095, .045, 'sine']
+    hover: [1050, 665, .057, .125, 'triangle'],
+    select: [245, 124, .14, .24, 'triangle'],
+    drawer: [235, 79, .24, .22, 'triangle'],
+    close: [190, 93, .14, .2, 'triangle'],
+    release: [408, 137, .12, .144, 'sine']
   };
 
   function cue(type) {
@@ -163,8 +209,13 @@
   audioButton.addEventListener('click', async () => {
     enabled = !enabled;
     audioButton.setAttribute('aria-pressed', String(enabled));
-    labels.get(soundLabel).textContent = enabled ? 'SOUND ON' : 'SOUND OFF';
-    if (!enabled) return;
+    prepareLabel(soundLabel).real.textContent = enabled ? 'SOUND ON' : 'SOUND OFF';
+    decode(soundLabel);
+    if (!enabled) {
+      music.pause();
+      return;
+    }
+    music.play().catch(() => {});
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
     try {
@@ -172,16 +223,14 @@
       await audio.resume();
       cue('select');
     } catch {
-      enabled = false;
-      audioButton.setAttribute('aria-pressed', 'false');
-      labels.get(soundLabel).textContent = 'SOUND OFF';
+      // The music can still play through the media element.
     }
   });
 
   document.addEventListener('pointerover', event => {
     if (!enabled || event.pointerType === 'touch') return;
     const target = event.target.closest('button,a,.skill-tag');
-    if (!target || target.contains(event.relatedTarget) || performance.now() - lastHover < 68) return;
+    if (!target || target.matches('.work-thumb') || target.contains(event.relatedTarget) || performance.now() - lastHover < 68) return;
     lastHover = performance.now();
     cue('hover');
   });
@@ -190,7 +239,7 @@
     cue('select');
   });
 
-  window.PortfolioUI = { lenis, scrollTo, navigate, observeEntrance, setupEntrances, cue, decorateLabel };
+  window.PortfolioUI = { lenis, scrollTo, navigate, observeEntrance, setupEntrances, cue, decorateLabel, playPanelIntro };
   document.fonts.ready.then(() => {
     lenis?.resize();
     ScrollTrigger?.refresh();

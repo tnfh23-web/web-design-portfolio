@@ -1,5 +1,5 @@
 *,*::after,*::before{box-sizing:border-box}
-html{min-width:280px}
+html{min-width:280px;scrollbar-width:none}
 body,h1,h2,h3,p,figure,ul{margin:0}
 ul{padding:0;list-style:none}
 img,svg{display:block}

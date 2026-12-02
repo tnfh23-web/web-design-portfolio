@@ -1,9 +1,8 @@
 :root{
   --paper:#f5f5f0;--ink:#292929;--muted:#686868;--border:#999990;
   --white:#f9f9f9;--signal:#8a8a83;
-  --mono:"Portfolio Period","JetBrains Mono",monospace;
-  --sans:"Portfolio Period","Satoshi","SUIT",sans-serif;
-  --korean:"Portfolio Period","SUIT",sans-serif;
+  --mono:"Geist Mono","JetBrains Mono",monospace;
+  --sans:"Geist Mono","SUIT",sans-serif;
   --u:min(1px,.052083333vw);
   --edge:calc(80 * var(--u));--snap:cubic-bezier(.22,.8,.24,1);
   --cut-k:.4877325886;
@@ -17,29 +16,32 @@ body{background:var(--paper);color:var(--ink);font:400 16px/1.45 var(--mono)}
 .skip:focus{position:fixed;inset:8px auto auto 8px;z-index:10;padding:12px;color:var(--paper);background:var(--ink)}
 .page-grid{width:min(100%,1920px);margin-inline:auto;padding-inline:var(--edge)}
 .display{font-family:var(--mono);font-style:italic;font-weight:700;line-height:1;letter-spacing:-.04em;white-space:nowrap}
-.period{display:inline-block;font-family:"Portfolio Period",monospace;font-style:normal;letter-spacing:inherit}
+.period{display:inline-block;font-family:"Geist Mono",monospace;font-style:normal;letter-spacing:inherit}
 .clip-button{
   --cut-x:calc(15 * var(--u));--cut-y:calc(var(--cut-x) * var(--cut-k));
   --shape:polygon(0 0,calc(100% - var(--cut-x)) 0,100% var(--cut-y),100% 100%,0 100%);
   position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.64em;
   min-height:calc(52 * var(--u));padding:0 calc(19 * var(--u));
   font-size:calc(18 * var(--u));white-space:nowrap;color:var(--white);
-  transition:color .24s ease,transform .27s var(--snap);
+  transition:transform .23s var(--snap);
 }
 .clip-button::before,.clip-button::after{position:absolute;inset:0;z-index:-1;clip-path:var(--shape);content:""}
 .clip-button::before{background:var(--ink)}
-.clip-button::after{
-  inset:1px;background:var(--white);clip-path:polygon(100% 0,100% 0,100% 0,100% 100%,100% 0);transition:clip-path .31s var(--snap)
-}
-.clip-button:is(:hover,:focus-visible),.clip-button.is-outline{color:var(--ink)}
-.clip-button:is(:hover,:focus-visible)::after,.clip-button.is-outline::after{clip-path:polygon(0 0,calc(100% - var(--cut-x) + 1px) 0,100% var(--cut-y),100% 100%,0 100%)}
-.clip-button.is-outline:is(:hover,:focus-visible){color:var(--white)}
-.clip-button.is-outline:is(:hover,:focus-visible)::after{clip-path:polygon(100% 0,100% 0,100% 0,100% 100%,100% 0)}
+.clip-button::after{display:none}
+.clip-button.is-outline{color:var(--ink)}
+.clip-button.is-outline::after{display:block;inset:1px;background:var(--white);clip-path:polygon(0 0,calc(100% - var(--cut-x) + 1px) 0,100% var(--cut-y),100% 100%,0 100%)}
 .clip-button:active{transform:translateY(2px)}
 .scan-label{position:relative}
-.scan-overlay{position:absolute;inset:0;pointer-events:none;white-space:nowrap}
+.scan-original{display:inline-block}
+.scan-overlay{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;white-space:pre;text-align:center}
+.hero-title .scan-overlay,.contact-title .scan-overlay{display:block;text-align:left}
 .scan-label:not(.is-scanning)>.scan-overlay{visibility:hidden}
-.scan-label.is-scanning>span:first-child{opacity:0}
+.scan-label.is-scanning>.scan-original{opacity:0}
+@media (hover:hover) and (pointer:fine){
+  html,.project-dialog{cursor:url('../assets/icons/cursor-default.png') 0 0,auto}
+  a,button:not(:disabled){cursor:url('../assets/icons/cursor-action.png') 12 10,pointer}
+  .skill-tag,.skill-tag[aria-grabbed="true"]{cursor:url('../assets/icons/cursor-grab.png') 12 10,grab}
+}
 .brackets{display:inline-flex;align-items:baseline;gap:.48em;white-space:nowrap}
 .brackets>b{font-weight:inherit}
 .frame-open{position:relative;--frame-line:var(--ink);--handle:calc(8 * var(--u))}
@@ -56,9 +58,8 @@ body{background:var(--paper);color:var(--ink);font:400 16px/1.45 var(--mono)}
 .motion-on [data-reveal].is-visible{animation-delay:var(--reveal-delay,0ms);animation-fill-mode:both}
 .motion-on [data-reveal].is-past,.motion-on [data-reveal].is-past *{animation:none!important}
 .motion-on [data-reveal="line"].is-visible{animation-name:line-in;animation-duration:.62s;animation-timing-function:var(--snap)}
-.motion-on [data-reveal="wipe"].is-visible{animation-name:wipe-in;animation-duration:.67s;animation-timing-function:var(--snap)}
-.motion-on [data-reveal="image"].is-visible{animation-name:sheet-in;animation-duration:.7s;animation-timing-function:var(--snap)}
-.motion-on [data-reveal="title"].is-visible{animation-name:type-in;animation-duration:.88s;animation-timing-function:var(--snap)}
+.motion-on :is([data-reveal="wipe"],[data-reveal="fade"],[data-reveal="title"]).is-visible{animation-name:signal-in;animation-duration:.67s;animation-timing-function:ease-out}
+.motion-on [data-reveal="image"].is-visible{animation-name:image-signal;animation-duration:.77s;animation-timing-function:var(--snap)}
 .motion-on [data-reveal="frame"].is-visible,.project-dialog.is-open .frame-open{animation:frame-in .83s var(--snap) var(--reveal-delay,0ms) both}
 .motion-on [data-reveal="frame"].is-visible>i,.project-dialog.is-open .frame-open>i{animation:frame-diagonal .74s var(--snap) var(--reveal-delay,0ms) both}
 .motion-on [data-reveal="frame"].is-visible::before,.motion-on [data-reveal="frame"].is-visible::after,
@@ -67,13 +68,13 @@ body{background:var(--paper);color:var(--ink);font:400 16px/1.45 var(--mono)}
 .motion-on [data-reveal="doors"].is-visible.brackets>span,.motion-on [data-reveal="row"].is-visible .brackets>span,.project-dialog.is-open .brackets>span{animation:door-content .65s var(--snap) calc(var(--reveal-delay,0ms) + 120ms) both}
 .motion-on [data-reveal="doors"].is-visible.brackets>b:first-child,.motion-on [data-reveal="row"].is-visible .brackets>b:first-child,.project-dialog.is-open .brackets>b:first-child{animation:door-left .58s var(--snap) var(--reveal-delay,0ms) both}
 .motion-on [data-reveal="doors"].is-visible.brackets>b:last-child,.motion-on [data-reveal="row"].is-visible .brackets>b:last-child,.project-dialog.is-open .brackets>b:last-child{animation:door-right .58s var(--snap) var(--reveal-delay,0ms) both}
-@keyframes line-in{from{opacity:0;clip-path:inset(0 0 100%);translate:0 .65em}to{opacity:1;clip-path:inset(0 -4px -5px);translate:0}}
-@keyframes wipe-in{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(-5px)}}
-@keyframes sheet-in{from{opacity:0;clip-path:inset(100% 0 0)}to{opacity:1;clip-path:inset(0)}}
-@keyframes type-in{
-  0%{clip-path:polygon(0 0,0 0,0 50%,0 50%,0 120%,0 120%);translate:0 .12em}
-  44%{clip-path:polygon(0 0,58% 0,53% 53%,42% 53%,36% 120%,0 120%)}
-  100%{clip-path:polygon(-8px 0,calc(100% + 12px) 0,calc(100% + 12px) 53%,calc(100% + 12px) 53%,calc(100% + 12px) 120%,-8px 120%);translate:0}
+@keyframes line-in{from{opacity:0;translate:0 .3em}to{opacity:1;translate:0}}
+@keyframes signal-in{0%{opacity:0}18%{opacity:.34}28%{opacity:.23}52%{opacity:.78}100%{opacity:1}}
+@keyframes image-signal{
+  0%{opacity:0;filter:grayscale(1) contrast(1.45);clip-path:polygon(0 0,19% 0,19% 28%,43% 28%,43% 55%,8% 55%,8% 79%,24% 79%,24% 100%,0 100%)}
+  23%{opacity:.7;filter:grayscale(.85) contrast(1.3);clip-path:polygon(0 0,55% 0,55% 28%,78% 28%,78% 55%,41% 55%,41% 79%,65% 79%,65% 100%,0 100%)}
+  45%{opacity:.87;filter:grayscale(.4) contrast(1.12);clip-path:polygon(0 0,85% 0,85% 28%,100% 28%,100% 55%,68% 55%,68% 79%,93% 79%,93% 100%,0 100%)}
+  100%{opacity:1;filter:none;clip-path:polygon(0 0,100% 0,100% 28%,100% 28%,100% 55%,100% 55%,100% 79%,100% 79%,100% 100%,0 100%)}
 }
 @keyframes frame-in{from{opacity:0}to{opacity:1}}
 @keyframes frame-diagonal{from{transform:scale(.09,.14);opacity:0}to{transform:scale(1);opacity:1}}

@@ -19,7 +19,7 @@ export const projects = [
   },
   {
     id: 'modoo', name: 'MODOO', title: 'MODOO', category: 'Redesign', type: 'Personal Redesign',
-    tech: 'React', lines: ['Reimagining a Digital Agency Website.', 'Giving Every Service a Clearer Place.', 'Built With Reusable React Components.'],
+    tech: 'Figma / React', lines: ['Reimagining a Digital Agency Website.', 'Giving Every Service a Clearer Place.', 'Built With Reusable React Components.'],
     summary: '웹에이전시 MODOO를 재해석한\n컴포넌트 기반 React 프로젝트입니다.',
     links: [web('react-modoo/')]
   },
