@@ -8,6 +8,32 @@
     gsap.ticker.lagSmoothing(0);
   }
 
+  const header = document.querySelector('.site-header');
+  let lastScroll = Math.max(0, window.scrollY);
+  let travel = 0;
+
+  function updateHeader() {
+    const position = Math.max(0, window.scrollY);
+    const delta = position - lastScroll;
+    lastScroll = position;
+    const atTop = position <= 8;
+    header.classList.toggle('is-scrolled', !atTop);
+    if (atTop) {
+      travel = 0;
+      header.classList.remove('is-hidden');
+      return;
+    }
+    if (!delta) return;
+    if (Math.sign(delta) !== Math.sign(travel)) travel = 0;
+    travel += delta;
+    if (travel < 12 && travel > -8) return;
+    header.classList.toggle('is-hidden', travel > 0);
+    travel = 0;
+  }
+
+  updateHeader();
+  window.addEventListener('scroll', updateHeader, { passive: true });
+
   function scrollTo(target, options = {}) {
     if (lenis) {
       lenis.scrollTo(target, options);

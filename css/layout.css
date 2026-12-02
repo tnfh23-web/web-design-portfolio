@@ -1,8 +1,11 @@
 .site-header{
-  position:absolute;z-index:4;top:0;left:50%;translate:-50% 0;
+  position:fixed;z-index:8;top:0;left:50%;translate:-50% 0;
   width:min(100%,1920px);height:calc(80 * var(--u));padding-inline:var(--edge);
-  display:grid;grid-template-columns:1fr auto auto;gap:calc(32 * var(--u));align-items:center
+  display:grid;grid-template-columns:1fr auto auto;gap:calc(32 * var(--u));align-items:center;
+  transition:transform .26s var(--snap),background-color .2s ease
 }
+.site-header.is-scrolled{background-color:var(--paper)}
+.site-header.is-hidden:not(:has(:focus-visible)){transform:translateY(-100%);pointer-events:none}
 .site-header nav{display:flex;align-items:center;gap:calc(19.25 * var(--u));font-size:calc(18 * var(--u))}
 .site-header nav a,.contact-info>a{position:relative;display:inline-flex;width:max-content;align-items:center;gap:.6em}
 .site-header nav a::after,.contact-info>a::after{

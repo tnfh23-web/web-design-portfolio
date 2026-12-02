@@ -11,7 +11,7 @@
 | `css/common.css` | 색·타입·버튼·프레임·등장 모션 공통 스타일 | `index.html`, `js/common.js` | 잘린 모서리, 괄호, 글자 디코딩의 공통 표현을 변경할 때 |
 | `css/layout.css` | 데스크톱 그리드, 섹션·릴·패널·태그 배치 | `index.html`, `js/script.js`, `js/skills.js` | 데스크톱 좌표와 개별 섹션 모션을 변경할 때 |
 | `css/responsive.css` | 태블릿·모바일 배치와 타이포 보정 | `layout.css` | 작은 화면의 그리드, 패널, 썸네일 비율을 조정할 때 |
-| `js/common.js` | 스크롤, 요소별 진입 관찰, 디코딩과 오디오 토글 | Lenis, GSAP, `script.js`, `skills.js`, `assets/audio/` | 등장 타이밍이나 스크롤·소리를 변경할 때 |
+| `js/common.js` | 스크롤, 방향에 따른 고정 헤더, 요소별 진입 관찰, 디코딩과 오디오 토글 | Lenis, GSAP, `script.js`, `skills.js`, `assets/audio/` | 스크롤·헤더·등장·소리를 변경할 때 |
 | `js/projects.js` | 9개 프로젝트의 본문·분류·제목·링크 | `script.js`, `assets/images/work/` | 작품 설명과 상세 링크를 변경할 때 |
 | `js/script.js` | 마퀴, WORK 릴과 필터, 상세 패널의 상태·입력 처리 | `common.js`, `projects.js`, `skills.js` | 마퀴·프로젝트 탐색·상세 동작을 조정할 때 |
 | `js/skills.js` | 태그 낙하, 서로 충돌, 드래그·던지기, 잠들기 | Matter.js, `common.js`, `layout.css`, `responsive.css` | 태그 입력과 착지 동작을 조정할 때 |
@@ -22,6 +22,7 @@
 
 ## 동작 흐름
 
+- 헤더는 화면 상단에 고정되고, 아래로 스크롤하면 숨고 위로 스크롤하면 다시 나타납니다. 맨 위에서는 항상 표시됩니다.
 - 스크롤한 각 요소가 뷰포트 아래에서 18% 안쪽, 최대 180px 안으로 들어오면 개별 등장 효과를 시작합니다. WORK에서는 스크롤 위치 또는 카테고리 선택으로 현재 프로젝트를 바꿉니다.
 - 그래픽 마퀴에 마우스를 올리면 이동을 멈추고 해당 작품만 색을 되찾습니다. 포인터가 마퀴를 벗어나면 이동을 이어갑니다. 터치에서는 작품을 눌러 색을 확인합니다.
 - 프로젝트를 열면 현재 작품의 정보로 다이얼로그를 채운 뒤 오른쪽에서 패널이 들어옵니다. 닫기·바깥 클릭·Escape로 복귀할 수 있습니다.
@@ -37,12 +38,12 @@
     "assets/vendor/ScrollTrigger.min.js": "308219390e5e3b84cda0c481e70caa9820883ae10bda44e6e9a149a81aac4b3f",
     "css/common.css": "c5ec65f25211bd72a783b52341d9d67aeb727fd62b6d0ff48ac3f6a93aa6318c",
     "css/fonts.css": "10a195774ec2420335ee9a22855e9c59618b13f3560fdd8b616483c6229d1d30",
-    "css/layout.css": "a276e05c9c95053d38cbf61a43d28a7b77076ed34cb38dc58048dde970dae5f2",
+    "css/layout.css": "c73a9a3f05e45b25bdce84b2ed5198976c7e2beab62520eba34b20ba57f5befe",
     "css/reset.css": "7d58d64dccf583c53439cd77f70cee17e30d34a01d649c1241750833b9612d8c",
     "css/responsive.css": "8eca66a9718ab4f590348209bb307ba3efa2edc94fc0d54f160effb9561c7766",
     "css/style.css": "24f483f486c17102c537931b52a72e2c62c2b75e3ab2a1d50b893448e5ef1494",
     "index.html": "40d963d7474a88cfff23661c3acff8f19d3a75e06f937e5485ef1e3eb3f97f6e",
-    "js/common.js": "5a6d0b1a6492e33196c0a09fec99b821f8acffee0c394584b5b787664cf84219",
+    "js/common.js": "758b831236c1dd45ddc632f6b98f1a954ccfce4924a067b5f401664ab28bd312",
     "js/projects.js": "600890147e629dcf1c58e151a90e1efdb86d7b42989652bace3716495d2c0868",
     "js/script.js": "185c7f581701cd589716ecf713d98b4800c8e42ae68121077f4501de503a5154",
     "js/skills.js": "d010043bd2fb8f527b5bdbb8417f9a3b7848b2c8e094882387676c0bc18dc291"
