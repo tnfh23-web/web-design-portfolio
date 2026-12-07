@@ -63,8 +63,9 @@
   .project-panel-copy h2{font-size:27px;margin-bottom:9px}
   .project-summary{font-size:14px}
   .project-actions{margin-top:14px;gap:9px}
-  .skills-sec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:center;justify-items:center;gap:7px 5px;height:clamp(250px,50vw,320px);padding-block:15px}
-  .skill-tag{--cut-x:10px;position:relative;inset:auto;width:max-content;max-width:100%;height:clamp(25px,6.6vw,44px);font-size:clamp(8px,2.35vw,16px);padding:0 .46em;transform:rotate(var(--angle));}
+  .skills-sec{padding-block:40px 56px}
+  .skills-sec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:center;justify-items:center;gap:7px 5px;height:clamp(450px,68svh,600px);padding-block:15px}
+  .skill-tag{--cut-x:10px;position:relative;inset:auto;width:max-content;max-width:100%;height:clamp(25px,6.6vw,44px);font-size:clamp(8px,2.35vw,16px);padding:0 .46em;transform:rotate(var(--fall-angle,var(--angle)))}
   .skill-tag::after{--cut-x:9px;inset:1px}
   .contact-sec-grid{min-height:0;padding-top:4px}
   .contact-title{left:0;font-size:18.6vw}

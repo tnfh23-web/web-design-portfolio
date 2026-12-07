@@ -30,11 +30,12 @@
 .graphic-label{--door-mask:inset(50% -6px);justify-self:start;font-size:calc(18 * var(--u));writing-mode:vertical-rl;transform:rotate(180deg)}
 .hero-discipline{justify-self:end;font-size:calc(27 * var(--u));letter-spacing:-.014em}
 .principles{height:calc(64 * var(--u));border-radius:100px;overflow:hidden;color:var(--white);background:var(--ink);display:flex;align-items:center;font-size:calc(32 * var(--u));white-space:nowrap;min-width:0}
-.principles-track{display:flex;width:max-content;flex:none;margin-left:-7ch;animation:marquee 19s linear infinite}
+.principles-track{display:flex;width:max-content;flex:none}
+.principles-track:has(.marquee-group){animation:marquee var(--marquee-cycle) linear infinite}
 .artwork{position:absolute;inset:72.22% 0 auto;overflow:hidden}
-.artwork-track,.artwork-group,.artwork-set{display:flex;width:max-content}
+.artwork-track,.marquee-group,.artwork-set{display:flex;flex:none;width:max-content}
 .artwork-set{gap:calc(24 * var(--u));padding-right:calc(24 * var(--u))}
-.artwork-track.is-looping{animation:marquee var(--artwork-cycle,33s) linear infinite}
+.artwork-track.is-looping{animation:marquee var(--marquee-cycle,33s) linear infinite}
 .motion-on .artwork:not(:has(.is-looping)){visibility:hidden}
 .motion-on .artwork-track.is-looping .artwork-set[aria-hidden] li{animation:image-in .76s cubic-bezier(.22,.65,.35,1) both}
 .artwork:is(:hover,.is-paused,:has(button:focus-visible)) .artwork-track{animation-play-state:paused}
@@ -134,13 +135,13 @@
 .project-dialog.is-ready .project-preview img{animation:fade-in .72s ease-out both}
 .project-dialog .project-panel-copy:focus-within{animation:none;opacity:1}
 
-.skills-sec{position:relative;overflow:hidden}
-.skills-sec-grid{position:relative;height:calc(413.53 * var(--u));touch-action:pan-y}
+.skills-sec{position:relative;padding-block:clamp(56px,8svh,88px) clamp(64px,9svh,96px)}
+.skills-sec-grid{position:relative;height:clamp(600px,82svh,820px);overflow:clip;touch-action:pan-y}
 .skill-tag{
   --cut-x:calc(19 * var(--u));--cut-y:calc(var(--cut-x) * var(--cut-k));--tag-bg:var(--paper);
   position:absolute;isolation:isolate;z-index:1;left:var(--x);top:var(--y);width:var(--tag-width);height:calc(68 * var(--u));
   display:inline-flex;justify-content:center;align-items:center;gap:.57em;white-space:nowrap;
-  transform:translate(-50%,-50%) rotate(var(--angle));font:700 calc(28 * var(--u))/1 var(--mono);
+  transform:translate(-50%,-50%) rotate(var(--fall-angle,var(--angle)));font:700 calc(28 * var(--u))/1 var(--mono);
   cursor:grab;user-select:none;touch-action:none
 }
 .skill-tag::before,.skill-tag::after{content:"";position:absolute;z-index:-1;inset:0;clip-path:polygon(0 0,calc(100% - var(--cut-x)) 0,100% var(--cut-y),100% 100%,0 100%);background:var(--ink)}

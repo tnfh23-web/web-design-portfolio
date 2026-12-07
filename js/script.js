@@ -3,39 +3,48 @@ import { setupSkills } from './skills.js';
 
 const ui = window.PortfolioUI;
 
-function setupMarquee() {
-  const field = document.querySelector('.artwork');
-  const track = field.querySelector('.artwork-track');
+function repeatMarquee(field, track, duration, prepareCopy = () => {}) {
   const originals = track.firstElementChild;
   const makeCopy = () => {
     const copy = originals.cloneNode(true);
     copy.setAttribute('aria-hidden', 'true');
+    prepareCopy(copy);
+    return copy;
+  };
+  const first = document.createElement('div');
+  const second = document.createElement('div');
+  first.className = second.className = 'marquee-group';
+  first.append(originals);
+  track.replaceChildren(first, second);
+  let repetitions = 0;
+  function fillTrack() {
+    const sets = Math.max(1, Math.ceil(field.getBoundingClientRect().width / originals.getBoundingClientRect().width));
+    if (!Number.isFinite(sets) || sets === repetitions) return;
+    const animation = track.getAnimations().find(animation => animation.animationName === 'marquee');
+    repetitions = sets;
+    first.replaceChildren(originals, ...Array.from({ length: sets - 1 }, makeCopy));
+    second.replaceChildren(...Array.from({ length: sets }, makeCopy));
+    track.style.setProperty('--marquee-cycle', (duration * sets) + 's');
+    // Each set is identical, so keep the current phase inside one set on resize.
+    if (animation?.currentTime != null) animation.currentTime %= duration * 1000;
+  }
+  fillTrack();
+  const marqueeSize = new ResizeObserver(fillTrack);
+  marqueeSize.observe(field);
+  marqueeSize.observe(originals);
+}
+
+function setupArtworkMarquee() {
+  const field = document.querySelector('.artwork');
+  const track = field.querySelector('.artwork-track');
+  repeatMarquee(field, track, 33, copy => {
     for (const item of copy.querySelectorAll('[data-reveal]')) {
       item.removeAttribute('data-reveal');
       item.removeAttribute('data-delay');
       item.classList.remove('is-visible', 'is-past');
     }
     for (const button of copy.querySelectorAll('button')) button.tabIndex = -1;
-    return copy;
-  };
-  const first = document.createElement('div');
-  const second = document.createElement('div');
-  first.className = second.className = 'artwork-group';
-  first.append(originals);
-  track.append(first, second);
-  let repetitions = 0;
-  function fillTrack() {
-    const sets = Math.max(1, Math.ceil(field.clientWidth / originals.getBoundingClientRect().width));
-    if (!Number.isFinite(sets) || sets === repetitions) return;
-    repetitions = sets;
-    first.replaceChildren(originals, ...Array.from({ length: sets - 1 }, makeCopy));
-    second.replaceChildren(...Array.from({ length: sets }, makeCopy));
-    track.style.setProperty('--artwork-cycle', (33 * sets) + 's');
-  }
-  fillTrack();
-  const marqueeSize = new ResizeObserver(fillTrack);
-  marqueeSize.observe(field);
-  marqueeSize.observe(originals);
+  });
   field.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || matchMedia('(hover: hover)').matches) return;
@@ -51,7 +60,8 @@ function setupMarquee() {
   });
   ui.observeEntrance([field], () => track.classList.add('is-looping'));
 }
-setupMarquee();
+repeatMarquee(document.querySelector('.principles'), document.querySelector('.principles-track'), 19);
+setupArtworkMarquee();
 setupSkills(ui);
 
 const work = document.querySelector('.work-sec');
@@ -68,9 +78,7 @@ const detailType = dialog.querySelector('[data-detail-type]');
 const closeButton = dialog.querySelector('.close-work');
 ui.decorateLabel(closeButton.querySelector('.close-label'));
 
-const buffer = 3;
-const sequence = [...projects.slice(-buffer), ...projects, ...projects.slice(0, buffer)];
-const cards = sequence.map(project => {
+const cards = projects.map(project => {
   const button = document.createElement('button');
   button.className = 'work-thumb';
   button.type = 'button';
@@ -104,13 +112,13 @@ let workScroll = 0;
 function selectProject(next) {
   if (next === index) return;
   if (index >= 0) {
-    cards[buffer + index].classList.remove('work-current');
-    cards[buffer + index].tabIndex = -1;
-    cards[buffer + index].removeAttribute('aria-current');
+    cards[index].classList.remove('work-current');
+    cards[index].tabIndex = -1;
+    cards[index].removeAttribute('aria-current');
   }
   index = next;
   const project = projects[index];
-  const current = cards[buffer + index];
+  const current = cards[index];
   current.classList.add('work-current');
   current.tabIndex = 0;
   current.setAttribute('aria-current', 'true');
@@ -133,13 +141,13 @@ function selectProject(next) {
 function paintReel(distance) {
   if (!stride || dialog.open) return;
   const progress = Math.max(0, Math.min(projects.length - 1, distance / stride));
-  rail.style.transform = `translate3d(0,${-(buffer + progress) * stride}px,0)`;
+  rail.style.transform = `translate3d(0,${-progress * stride}px,0)`;
   selectProject(Math.round(progress));
 }
 
 function measure() {
-  const next = cards[1].offsetTop - cards[0].offsetTop;
-  if (!next || stride === next && trigger) return;
+  const next = cards[1].getBoundingClientRect().top - cards[0].getBoundingClientRect().top;
+  if (!next || Math.abs(stride - next) < .01 && trigger) return;
   stride = next;
   work.style.setProperty('--work-travel', (projects.length - 1) * stride + 'px');
   paintReel(trigger ? trigger.scroll() - trigger.start : 0);
@@ -162,10 +170,10 @@ function goToProject(next, focus = false) {
   const y = trigger.start + target * stride;
   ui.scrollTo(y, {
     onComplete: () => {
-      if (focus) cards[buffer + target].focus({ preventScroll: true });
+      if (focus) cards[target].focus({ preventScroll: true });
     }
   });
-  if (focus && !ui.lenis) cards[buffer + target].focus({ preventScroll: true });
+  if (focus && !ui.lenis) cards[target].focus({ preventScroll: true });
 }
 
 for (const button of categoryButtons) {

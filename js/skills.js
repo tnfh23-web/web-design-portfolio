@@ -15,13 +15,13 @@ export function setupSkills(ui) {
     tag.style.setProperty('--y', Number(y) * 100 + '%');
     tag.style.setProperty('--angle', angle + 'deg');
     tag.style.setProperty('--tag-width', 'calc(' + w + ' * var(--u))');
-    return { tag, index, angle: Number(angle) * Math.PI / 180, body: null, queued: false };
+    return { tag, index, angle: Number(angle) * Math.PI / 180, body: null };
   });
   if (!matter) return;
 
   const { Bodies, Body, Composite, Constraint, Engine, Sleeping } = matter;
   const engine = Engine.create({ enableSleeping: true, positionIterations: 8 });
-  engine.gravity.y = .93;
+  engine.gravity.y = .35;
   let boundaries = [];
   let grabbed = null;
   let viewport;
@@ -38,7 +38,7 @@ export function setupSkills(ui) {
     viewport = { width, height };
     boundaries.forEach(body => Composite.remove(engine.world, body));
     const slab = { isStatic: true, friction: .52, restitution: .23 };
-    const floor = height - Math.min(22, height * .064);
+    const floor = height - Math.min(42, height * .07);
     boundaries = [
       Bodies.rectangle(width / 2, floor + 40, width + 140, 80, slab),
       Bodies.rectangle(-26, height / 2, 64, height * 4, slab),
@@ -53,7 +53,7 @@ export function setupSkills(ui) {
       const y = position.y / (item.worldHeight || height) * height;
       Composite.remove(engine.world, item.body);
       item.tag.style.translate = '';
-      item.tag.style.rotate = '';
+      item.tag.style.removeProperty('--fall-angle');
       mount(item, false, { x, y });
     }
     start();
@@ -71,32 +71,31 @@ export function setupSkills(ui) {
     const safeX = x => Math.min(viewport.width - width / 2 - 8, Math.max(width / 2 + 8, x));
     const from = position || {
       x: item.x + ((index * 7 % 9) - 4) * Math.min(11, viewport.width * .014),
-      y: fall ? -height / 2 - (index * 5 % 7) * 15 : item.y,
+      y: fall ? -height / 2 - (index * 5 % 7) * 8 : item.y,
     };
     const body = Bodies.rectangle(safeX(from.x), from.y, width - 1, height - 1, {
       angle,
       chamfer: { radius: 1.5 },
-      restitution: .45,
+      restitution: .32,
       friction: .30,
-      frictionAir: .017,
+      frictionAir: .014,
       sleepThreshold: 38,
     });
     item.body = body;
-    item.queued = false;
     sinceDisturbance = 0;
     tag.dataset.state = fall ? 'falling' : 'settled';
     Composite.add(engine.world, body);
     if (fall) {
-      Body.setVelocity(body, { x: ((index * 11 % 13) - 6) * .50, y: 1.8 });
-      Body.setAngularVelocity(body, ((index * 3 % 11) - 5) * .011);
+      Body.setVelocity(body, { x: ((index * 11 % 13) - 6) * .18, y: .4 });
+      Body.setAngularVelocity(body, ((index * 3 % 11) - 5) * .003);
     }
     paint(item);
     start();
   }
 
-  function paint({ tag, body, x, y, angle }) {
+  function paint({ tag, body, x, y }) {
     tag.style.translate = `${body.position.x - x}px ${body.position.y - y}px`;
-    tag.style.rotate = body.angle - angle + 'rad';
+    tag.style.setProperty('--fall-angle', body.angle + 'rad');
   }
 
   function tick(now) {
@@ -108,13 +107,12 @@ export function setupSkills(ui) {
       sinceDisturbance += timestep;
     }
     if (grabbed) sinceDisturbance = 0;
-    const atRest = sinceDisturbance > 2650 && items.every(({ body }) =>
-      !body || body.speed < .85 && body.angularSpeed < .016);
-    const stopDrift = !grabbed && (atRest || sinceDisturbance > 4300);
+    const atRest = !grabbed && sinceDisturbance > 2100 && items.every(({ body }) =>
+      !body || body.isSleeping || body.speed < .38 && body.angularSpeed < .012);
     alive = Boolean(grabbed);
     for (const item of items) {
       if (!item.body) continue;
-      if (stopDrift && !item.body.isSleeping) Sleeping.set(item.body, true);
+      if (atRest && !item.body.isSleeping) Sleeping.set(item.body, true);
       if (!item.body.isSleeping) alive = true;
       else if (item.tag.dataset.state === 'falling') item.tag.dataset.state = 'settled';
       paint(item);
@@ -133,17 +131,14 @@ export function setupSkills(ui) {
   new ResizeObserver(bounds).observe(field);
   items.forEach(({ tag }) => { tag.dataset.state = 'waiting'; });
   const byTag = new Map(items.map(item => [item.tag, item]));
-  ui.observeEntrance(tags, (tag, passed) => {
-    const item = byTag.get(tag);
-    if (item.body || item.queued) return;
-    if (passed) {
-      mount(item, false);
-      return;
+  ui.observeEntrance([field], (_, passed) => {
+    for (const item of items) {
+      if (item.body) continue;
+      if (passed) mount(item, false);
+      else setTimeout(() => {
+        if (!item.body) mount(item);
+      }, item.index * 65);
     }
-    item.queued = true;
-    setTimeout(() => {
-      if (!item.body) mount(item);
-    }, (item.index * 5 % 9) * 49);
   });
 
   function point(event) {
