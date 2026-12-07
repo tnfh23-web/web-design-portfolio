@@ -33,8 +33,7 @@ body{background:var(--paper);color:var(--ink);font:400 16px/1.45 var(--mono)}
 .clip-button:active{transform:translateY(2px)}
 .scan-label{position:relative}
 .scan-original{display:inline-block}
-.scan-overlay{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;white-space:pre;text-align:center}
-.hero-title .scan-overlay,.contact-title .scan-overlay{display:block;text-align:left}
+.scan-overlay{position:absolute;inset:0;display:block;pointer-events:none;white-space:pre;text-align:start}
 .scan-label:not(.is-scanning)>.scan-overlay{visibility:hidden}
 .scan-label.is-scanning>.scan-original{opacity:0}
 @media (hover:hover) and (pointer:fine){
@@ -43,7 +42,7 @@ body{background:var(--paper);color:var(--ink);font:400 16px/1.45 var(--mono)}
   .skill-tag,.skill-tag[aria-grabbed="true"]{cursor:url('../assets/icons/cursor-grab.png') 12 10,grab}
 }
 .brackets{display:inline-flex;align-items:baseline;gap:.48em;white-space:nowrap}
-.brackets>b{font-weight:inherit}
+.brackets>b{position:relative;font-weight:inherit}
 .frame-open{position:relative;--frame-line:var(--ink);--handle:calc(8 * var(--u))}
 .frame-open>i{position:absolute;inset:0;z-index:1;border:1px solid var(--frame-line);pointer-events:none}
 .frame-open::before,.frame-open::after,.frame-open>i::before,.frame-open>i::after{
@@ -57,28 +56,33 @@ body{background:var(--paper);color:var(--ink);font:400 16px/1.45 var(--mono)}
 .motion-on [data-reveal]:not(.is-visible):not(:focus-within){visibility:hidden}
 .motion-on [data-reveal].is-visible{animation-delay:var(--reveal-delay,0ms);animation-fill-mode:both}
 .motion-on [data-reveal].is-past,.motion-on [data-reveal].is-past *{animation:none!important}
-.motion-on [data-reveal="line"].is-visible{animation-name:line-in;animation-duration:.62s;animation-timing-function:var(--snap)}
-.motion-on :is([data-reveal="wipe"],[data-reveal="fade"],[data-reveal="title"]).is-visible{animation-name:signal-in;animation-duration:.67s;animation-timing-function:ease-out}
-.motion-on [data-reveal="image"].is-visible{animation-name:image-signal;animation-duration:.77s;animation-timing-function:var(--snap)}
-.motion-on [data-reveal="frame"].is-visible,.project-dialog.is-open .frame-open{animation:frame-in .83s var(--snap) var(--reveal-delay,0ms) both}
-.motion-on [data-reveal="frame"].is-visible>i,.project-dialog.is-open .frame-open>i{animation:frame-diagonal .74s var(--snap) var(--reveal-delay,0ms) both}
-.motion-on [data-reveal="frame"].is-visible::before,.motion-on [data-reveal="frame"].is-visible::after,
-.project-dialog.is-open .frame-open::before,.project-dialog.is-open .frame-open::after{animation:corner-in .8s var(--snap) var(--reveal-delay,0ms) both}
-.motion-on [data-reveal="row"].is-visible :is(p,small){animation:line-in .67s var(--snap) calc(var(--reveal-delay,0ms) + 140ms) both}
-.motion-on [data-reveal="doors"].is-visible.brackets>span,.motion-on [data-reveal="row"].is-visible .brackets>span,.project-dialog.is-open .brackets>span{animation:door-content .65s var(--snap) calc(var(--reveal-delay,0ms) + 120ms) both}
-.motion-on [data-reveal="doors"].is-visible.brackets>b:first-child,.motion-on [data-reveal="row"].is-visible .brackets>b:first-child,.project-dialog.is-open .brackets>b:first-child{animation:door-left .58s var(--snap) var(--reveal-delay,0ms) both}
-.motion-on [data-reveal="doors"].is-visible.brackets>b:last-child,.motion-on [data-reveal="row"].is-visible .brackets>b:last-child,.project-dialog.is-open .brackets>b:last-child{animation:door-right .58s var(--snap) var(--reveal-delay,0ms) both}
-@keyframes line-in{from{opacity:0;translate:0 .3em}to{opacity:1;translate:0}}
-@keyframes signal-in{0%{opacity:0}18%{opacity:.34}28%{opacity:.23}52%{opacity:.78}100%{opacity:1}}
-@keyframes image-signal{
-  0%{opacity:0;filter:grayscale(1) contrast(1.45);clip-path:polygon(0 0,19% 0,19% 28%,43% 28%,43% 55%,8% 55%,8% 79%,24% 79%,24% 100%,0 100%)}
-  23%{opacity:.7;filter:grayscale(.85) contrast(1.3);clip-path:polygon(0 0,55% 0,55% 28%,78% 28%,78% 55%,41% 55%,41% 79%,65% 79%,65% 100%,0 100%)}
-  45%{opacity:.87;filter:grayscale(.4) contrast(1.12);clip-path:polygon(0 0,85% 0,85% 28%,100% 28%,100% 55%,68% 55%,68% 79%,93% 79%,93% 100%,0 100%)}
-  100%{opacity:1;filter:none;clip-path:polygon(0 0,100% 0,100% 28%,100% 28%,100% 55%,100% 55%,100% 79%,100% 79%,100% 100%,0 100%)}
+.motion-on [data-reveal="line"].is-visible{animation-name:line-in;animation-duration:.68s;animation-timing-function:ease-out}
+.motion-on [data-reveal="fade"].is-visible{animation-name:fade-in;animation-duration:.58s;animation-timing-function:ease-out}
+.motion-on [data-reveal="wipe"].is-visible{animation-name:wipe-in;animation-duration:.76s;animation-timing-function:cubic-bezier(.22,.65,.35,1)}
+.motion-on [data-reveal="title"].is-visible{animation-name:fade-in;animation-duration:.36s;animation-timing-function:ease-out}
+.motion-on [data-reveal="image"].is-visible{animation-name:image-in;animation-duration:.76s;animation-timing-function:cubic-bezier(.22,.65,.35,1)}
+.motion-on [data-reveal="frame"].is-visible:not(.is-past),.project-dialog.is-ready .frame-open{animation:fade-in .2s ease-out var(--reveal-delay,0ms) both}
+.motion-on [data-reveal="frame"].is-visible:not(.is-past)>i,.project-dialog.is-ready .frame-open>i{animation:frame-diagonal .74s cubic-bezier(.22,.65,.35,1) var(--reveal-delay,0ms) both}
+.motion-on [data-reveal="frame"].is-visible:not(.is-past)::before,.motion-on [data-reveal="frame"].is-visible:not(.is-past)::after,
+.project-dialog.is-ready .frame-open::before,.project-dialog.is-ready .frame-open::after{animation:fade-in .28s ease-out calc(var(--reveal-delay,0ms) + 440ms) both}
+.motion-on [data-reveal="row"].is-visible :is(p,small){animation:line-in .62s ease-out calc(var(--reveal-delay,0ms) + 220ms) both}
+
+:is(.motion-on [data-reveal="doors"].is-visible.brackets,.motion-on [data-reveal="row"].is-visible .brackets,.project-dialog.is-ready .brackets){
+  --door-left:door-left;--door-right:door-right;--door-text:door-content;--door-ease:cubic-bezier(.3,.15,.35,1)
 }
-@keyframes frame-in{from{opacity:0}to{opacity:1}}
-@keyframes frame-diagonal{from{transform:scale(.09,.14);opacity:0}to{transform:scale(1);opacity:1}}
-@keyframes corner-in{0%,48%{opacity:0}100%{opacity:1}}
-@keyframes door-content{from{clip-path:inset(-4px 50%);opacity:0}to{clip-path:inset(-4px -3px);opacity:1}}
-@keyframes door-left{from{translate:1.7em 0;opacity:.1}to{translate:0;opacity:1}}
-@keyframes door-right{from{translate:-1.7em 0;opacity:.1}to{translate:0;opacity:1}}
+.brackets>span{animation:var(--door-text,none) .7s var(--door-ease,ease) calc(var(--reveal-delay,0ms) + 90ms) backwards}
+.brackets>b:first-child{animation:var(--door-left,none) .7s var(--door-ease,ease) var(--reveal-delay,0ms) both}
+.brackets>b:last-child{animation:var(--door-right,none) .7s var(--door-ease,ease) var(--reveal-delay,0ms) both}
+
+@keyframes line-in{from{opacity:0;translate:0 .28em}to{opacity:1;translate:0}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes wipe-in{from{clip-path:inset(-8px 100% -8px -8px)}to{clip-path:inset(-8px)}}
+@keyframes image-in{from{opacity:0;clip-path:inset(0 0 100%)}to{opacity:1;clip-path:inset(0)}}
+@keyframes frame-diagonal{
+  from{inset:calc(50% - 6px);border-color:transparent}
+  48%{border-color:transparent}
+  to{inset:0;border-color:var(--frame-line)}
+}
+@keyframes door-content{from{clip-path:var(--door-mask,inset(-6px 50%));opacity:0}to{clip-path:inset(-6px);opacity:1}}
+@keyframes door-left{from{inset-inline-start:var(--door-travel,calc(50% - .64em))}to{inset-inline-start:0}}
+@keyframes door-right{from{inset-inline-end:var(--door-travel,calc(50% - .64em))}to{inset-inline-end:0}}

@@ -27,7 +27,7 @@
 .hero-title .period,.contact-title .period{font-size:.72em}
 .hero-title .period{margin-left:-.165em;font-size:.75em}
 .hero-annotation{position:absolute;inset:49.5% var(--edge) auto;display:grid;grid-template-columns:1fr calc(700 * var(--u)) 1fr;align-items:center;min-height:min(calc(204 * var(--u)),19svh)}
-.graphic-label{justify-self:start;font-size:calc(18 * var(--u));writing-mode:vertical-rl;transform:rotate(180deg)}
+.graphic-label{--door-mask:inset(50% -6px);justify-self:start;font-size:calc(18 * var(--u));writing-mode:vertical-rl;transform:rotate(180deg)}
 .hero-discipline{justify-self:end;font-size:calc(27 * var(--u));letter-spacing:-.014em}
 .principles{height:calc(64 * var(--u));border-radius:100px;overflow:hidden;color:var(--white);background:var(--ink);display:flex;align-items:center;font-size:calc(32 * var(--u));white-space:nowrap;min-width:0}
 .principles-track{display:flex;width:max-content;flex:none;margin-left:-7ch;animation:marquee 19s linear infinite}
@@ -36,7 +36,7 @@
 .artwork-set{gap:calc(24 * var(--u));padding-right:calc(24 * var(--u))}
 .artwork-track.is-looping{animation:marquee var(--artwork-cycle,33s) linear infinite}
 .motion-on .artwork:not(:has(.is-looping)){visibility:hidden}
-.motion-on .artwork-track.is-looping .artwork-set[aria-hidden] li{animation:image-signal .77s var(--snap) both}
+.motion-on .artwork-track.is-looping .artwork-set[aria-hidden] li{animation:image-in .76s cubic-bezier(.22,.65,.35,1) both}
 .artwork:is(:hover,.is-paused,:has(button:focus-visible)) .artwork-track{animation-play-state:paused}
 .artwork-set button{display:grid;width:min(calc(240 * var(--u)),22.222svh);aspect-ratio:1;overflow:hidden}
 .artwork-set img{grid-area:1/1;width:100%;height:100%;object-fit:cover}
@@ -62,7 +62,7 @@
 .record h3{display:flex;align-items:center;gap:.56em;font-size:calc(30 * var(--u));font-weight:700;line-height:1.1;margin-bottom:calc(30 * var(--u))}
 .record h3::before,.project-panel-head strong::before{width:.4em;height:.4em;flex:none;content:"";background:currentColor}
 .record-row{display:grid;grid-template-columns:calc(219 * var(--u)) minmax(0,calc(520 * var(--u))) auto;min-height:calc(54 * var(--u));align-items:baseline}
-.record-row>.brackets{font-size:calc(28 * var(--u));font-weight:700}
+.record-row>.brackets{justify-self:start;font-size:calc(28 * var(--u));font-weight:700}
 .record-row p{font:500 calc(24 * var(--u))/1.5 var(--sans);letter-spacing:-.02em}
 .record-row small{font-size:calc(20 * var(--u));color:var(--muted);white-space:nowrap}
 .record-row:not(:has(> small)) > p{grid-column:2/-1}
@@ -90,24 +90,26 @@
 .work-focus i{width:calc(51 * var(--u));border:calc(11 * var(--u)) solid currentColor}
 .work-focus i:first-child{border-right:0}
 .work-focus i:last-child{border-left:0}
-.motion-on .work-focus.is-visible i:first-child{animation:door-left .69s var(--snap) both}
-.motion-on .work-focus.is-visible i:last-child{animation:door-right .69s var(--snap) both}
+.motion-on .work-focus.is-visible i{animation:work-bracket-in .7s cubic-bezier(.3,.15,.35,1) both}
+.work-focus i:first-child{--bracket-travel:2.5em}
+.work-focus i:last-child{--bracket-travel:-2.5em}
+@keyframes work-bracket-in{from{translate:var(--bracket-travel) 0;opacity:0}to{translate:0;opacity:1}}
 .work-labels{position:absolute;top:var(--reel-center);left:50%;translate:-50% -50%;width:calc(944 * var(--u));display:flex;justify-content:space-between;pointer-events:none;font-size:calc(20 * var(--u));font-weight:700;z-index:3}
 .work-labels span:last-child{text-align:right;max-width:calc(136 * var(--u))}
 
 .project-dialog{
-  position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;overflow:hidden;
+  position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;overflow:clip;
   background:transparent
 }
-.project-dialog::backdrop{background:rgba(23,23,23,.43);opacity:0;transition:opacity .38s ease}
+.project-dialog::backdrop{background:rgba(23,23,23,.43);opacity:0;transition:opacity .55s ease}
 .project-dialog.is-open::backdrop{opacity:1}
 .project-panel{
   --panel-cut:calc(51 * var(--u));position:absolute;right:max(var(--edge),calc((100vw - 1760px)/2));top:50%;
   width:calc(1280 * var(--u));height:calc(540 * var(--u));max-height:calc(100dvh - 56px);
-  transform:translate(106%,-50%);visibility:hidden;transition:transform .65s var(--snap),visibility .65s;
+  transform:translate(106%,-50%);transition:transform .62s cubic-bezier(.45,0,.55,1);
   background:var(--paper);clip-path:polygon(0 0,calc(100% - var(--panel-cut)) 0,100% calc(var(--panel-cut) * var(--cut-k)),100% 100%,0 100%)
 }
-.project-dialog.is-open .project-panel{transform:translate(0,-50%);visibility:visible}
+.project-dialog.is-open .project-panel{transform:translate(0,-50%);transition:transform .88s cubic-bezier(.19,.57,.3,1)}
 .project-panel-scroll{display:flex;flex-direction:column;min-height:100%;max-height:100%;overflow:auto;padding:calc(35 * var(--u)) calc(24 * var(--u)) calc(36 * var(--u));overscroll-behavior:contain}
 .project-panel-head{display:flex;justify-content:space-between;align-items:flex-start}
 .project-panel-head strong{display:flex;align-items:center;gap:.56em;font-size:calc(20 * var(--u));min-height:calc(32 * var(--u));font-weight:700}
@@ -124,9 +126,13 @@
 .project-actions{display:flex;flex-wrap:wrap;gap:calc(20 * var(--u));margin-top:calc(42 * var(--u))}
 .project-preview{--frame-line:#686862}
 .project-preview img{width:100%;aspect-ratio:616/301;height:auto;object-fit:cover}
-.project-dialog.is-open .project-panel-head{animation:signal-in .48s ease-out .18s both}
-.project-dialog.is-open .project-panel-copy{animation:signal-in .58s ease-out .31s both}
-.project-dialog.is-open .project-preview img,.motion-on .profile-image.is-visible .profile-crop img{animation:image-signal .76s var(--snap) .26s both}
+.motion-on .hero-name.is-visible:not(.is-past)>span{display:block;animation:line-in .48s ease-out calc(var(--reveal-delay,0ms) + 300ms) both}
+.motion-on .profile-image.is-visible:not(.is-past) .profile-crop img{animation:image-in .66s ease-out .44s both}
+.project-dialog:not(.is-ready) :is([data-detail-type],.project-panel-copy,.project-preview){opacity:0}
+.project-dialog.is-ready [data-detail-type]{animation:fade-in .25s ease-out both}
+.project-dialog.is-ready .project-panel-copy{animation:line-in .64s ease-out .14s both}
+.project-dialog.is-ready .project-preview img{animation:fade-in .72s ease-out both}
+.project-dialog .project-panel-copy:focus-within{animation:none;opacity:1}
 
 .skills-sec{position:relative;overflow:hidden}
 .skills-sec-grid{position:relative;height:calc(413.53 * var(--u));touch-action:pan-y}

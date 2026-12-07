@@ -63,6 +63,8 @@ const titleLabel = work.querySelector('[data-project-name]');
 const description = work.querySelector('.work-copy');
 const dialog = document.querySelector('.project-dialog');
 const panel = dialog.querySelector('.project-panel');
+const panelContent = dialog.querySelector('.project-panel-scroll');
+const detailType = dialog.querySelector('[data-detail-type]');
 const closeButton = dialog.querySelector('.close-work');
 ui.decorateLabel(closeButton.querySelector('.close-label'));
 
@@ -95,8 +97,9 @@ let stride = 0;
 let index = -1;
 let lastFocus;
 let closing = false;
-let closeTimer;
+let panelTimer;
 let memory = '';
+let workScroll = 0;
 
 function selectProject(next) {
   if (next === index) return;
@@ -191,7 +194,8 @@ if (location.hash === '#vibe') {
 function openWork(current, button) {
   if (dialog.open || closing) return;
   lastFocus = button;
-  dialog.querySelector('[data-detail-type]').textContent = current.type;
+  workScroll = window.scrollY;
+  detailType.textContent = current.type;
   dialog.querySelector('#project-title').textContent = current.title;
   dialog.querySelector('[data-detail-summary]').textContent = current.summary;
   const contribution = dialog.querySelector('[data-detail-contribution]');
@@ -218,26 +222,44 @@ function openWork(current, button) {
     link.addEventListener('click', () => ui.cue('select'));
     return link;
   }));
-  dialog.showModal();
   memory = document.documentElement.style.overflow;
   document.documentElement.style.overflow = 'hidden';
   ui.lenis?.stop();
+  dialog.showModal();
+  panelContent.scrollTop = 0;
+  // Resolve the off-screen position before starting the transform transition.
+  panel.getBoundingClientRect();
   requestAnimationFrame(() => {
     if (closing || !dialog.open) return;
     dialog.classList.add('is-open');
     closeButton.focus({ preventScroll: true });
-    ui.playPanelIntro(dialog);
+    waitForPanel(finishOpen);
     ui.cue('drawer');
   });
 }
 
+function waitForPanel(callback) {
+  clearTimeout(panelTimer);
+  const duration = parseFloat(getComputedStyle(panel).transitionDuration) * 1000;
+  panelTimer = setTimeout(callback, duration + 80);
+}
+
+function finishOpen() {
+  if (!dialog.open || closing || dialog.classList.contains('is-ready')) return;
+  clearTimeout(panelTimer);
+  dialog.classList.add('is-ready');
+  ui.playPanelIntro(dialog);
+}
+
 function finishClose() {
   if (!closing) return;
-  clearTimeout(closeTimer);
+  clearTimeout(panelTimer);
   closing = false;
+  dialog.classList.remove('is-ready');
   dialog.close();
   document.documentElement.style.overflow = memory;
   ui.lenis?.start();
+  if (window.scrollY !== workScroll) ui.scrollTo(workScroll, { immediate: true, force: true });
   paintReel(trigger.scroll() - trigger.start);
   lastFocus?.focus({ preventScroll: true });
 }
@@ -246,13 +268,16 @@ function closeWork() {
   if (!dialog.open || closing) return;
   closing = true;
   dialog.classList.remove('is-open');
+  ui.finishDecode(detailType);
   ui.cue('close');
-  closeTimer = setTimeout(finishClose, 730);
+  waitForPanel(finishClose);
 }
 
 closeButton.addEventListener('click', closeWork);
 dialog.addEventListener('click', event => { if (!panel.contains(event.target)) closeWork(); });
 dialog.addEventListener('cancel', event => { event.preventDefault(); closeWork(); });
 panel.addEventListener('transitionend', event => {
-  if (event.target === panel && event.propertyName === 'transform' && closing) finishClose();
+  if (event.target !== panel || event.propertyName !== 'transform') return;
+  if (closing) finishClose();
+  else finishOpen();
 });

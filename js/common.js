@@ -85,12 +85,13 @@
     observeEntrance(units, (node, passed) => {
       if (passed) node.classList.add('is-past');
       node.classList.add('is-visible');
-      if (!passed && node.dataset.reveal === 'title') {
-        decode(node, { duration: 740, delay: Number(node.dataset.delay) || 0 });
+      if (!node.classList.contains('is-past') && node.dataset.reveal === 'title') {
+        decode(node, { duration: 1120, delay: Number(node.dataset.delay) || 0 });
       }
     });
     document.addEventListener('focusin', event => {
-      event.target.closest('[data-reveal]')?.classList.add('is-visible');
+      const unit = event.target.closest('[data-reveal]');
+      if (unit && !unit.classList.contains('is-visible')) unit.classList.add('is-past', 'is-visible');
     });
     const lastUnits = units.filter(node => node.closest('.contact-sec'));
     const revealPageEnd = () => {
@@ -116,44 +117,73 @@
 
   const audioButton = document.querySelector('.sound');
   const labels = new WeakMap();
-  const glyphs = 'ADEFHKNPRSTXZ047';
+  const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const glyphInterval = 42;
+  const scrambleWidth = 3;
+  const scramblable = /[A-Za-z0-9]/;
 
-  function decode(element, { duration = 340, delay = 0 } = {}) {
-    const { real, effect } = prepareLabel(element);
+  function finishDecode(element) {
     const state = labels.get(element);
-    const generation = ++state.generation;
-    const characters = Array.from(real.textContent.trim());
+    if (!state) return;
+    cancelAnimationFrame(state.frame);
+    state.frame = 0;
+    element.classList.remove('is-scanning');
+  }
+
+  function decode(element, { duration = 1000, delay = 0 } = {}) {
+    const state = prepareLabel(element);
+    finishDecode(element);
+    const { real, effect } = state;
+    effect.replaceChildren(...Array.from(real.childNodes, node => node.cloneNode(true)));
+    const walker = document.createTreeWalker(effect, NodeFilter.SHOW_TEXT);
+    const runs = [];
+    let count = 0;
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const characters = Array.from(node.data, value => ({
+        value,
+        order: scramblable.test(value) ? count++ : -1
+      }));
+      runs.push({ node, characters });
+    }
+    if (!count) return;
+
     const start = performance.now() + delay;
     let lastCycle = -1;
-    function update(time) {
-      if (generation !== state.generation) return;
-      const progress = (time - start) / duration;
-      if (progress >= 1) {
-        element.classList.remove('is-scanning');
-        return;
+    let lastFixed = -1;
+    function paint(fixed, cycle, width = scrambleWidth) {
+      for (const { node, characters } of runs) {
+        node.data = characters.map(({ value, order }) => {
+          if (order < 0 || order < fixed) return value;
+          if (order >= fixed + width) return '\u00a0';
+          return glyphs[(order * 11 + cycle * 7) % glyphs.length];
+        }).join('');
       }
+    }
+
+    function update(time) {
+      const progress = (time - start) / duration;
+      if (progress >= 1) return finishDecode(element);
       if (progress >= 0) {
-        const cycle = Math.floor((time - start) / 39);
-        if (cycle !== lastCycle) {
+        const cycle = Math.floor((time - start) / glyphInterval);
+        const fixed = Math.floor(progress ** .72 * count);
+        if (cycle !== lastCycle || fixed !== lastFixed) {
           lastCycle = cycle;
-          element.classList.add('is-scanning');
-          effect.textContent = characters.map((character, index) => {
-            const release = .12 + ((index * 11 + 5) % 17) / 22;
-            if (!/[\p{L}\p{N}]/u.test(character) || progress > release) return character;
-            return glyphs[(index * 13 + cycle * 7) % glyphs.length];
-          }).join('');
+          lastFixed = fixed;
+          paint(fixed, cycle);
         }
       }
-      requestAnimationFrame(update);
+      state.frame = requestAnimationFrame(update);
     }
-    requestAnimationFrame(update);
+
+    paint(0, 0, delay ? 0 : scrambleWidth);
+    element.classList.add('is-scanning');
+    state.frame = requestAnimationFrame(update);
   }
 
   function prepareLabel(element) {
     const known = labels.get(element);
     if (known?.real.parentElement === element) return known;
-    if (known) known.generation++;
-    element.classList.remove('is-scanning');
+    if (known) finishDecode(element);
     const real = document.createElement('span');
     real.className = 'scan-original';
     real.append(...element.childNodes);
@@ -162,7 +192,7 @@
     effect.className = 'scan-overlay';
     element.classList.add('scan-label');
     element.replaceChildren(real, effect);
-    const state = { real, effect, generation: 0 };
+    const state = { real, effect, frame: 0 };
     labels.set(element, state);
     return state;
   }
@@ -179,10 +209,7 @@
     const state = prepareLabel(element);
     if (state.bound) return;
     state.bound = true;
-    const finish = () => {
-      state.generation++;
-      element.classList.remove('is-scanning');
-    };
+    const finish = () => finishDecode(element);
     control?.addEventListener('pointerenter', event => {
       if (event.pointerType !== 'touch') decode(element);
     });
@@ -193,17 +220,11 @@
   }
 
   function playPanelIntro(dialog) {
-    for (const [query, delay] of [['[data-detail-type]', 190], ['#project-title', 310]]) {
-      decode(dialog.querySelector(query), { duration: 540, delay });
-    }
+    decode(dialog.querySelector('[data-detail-type]'), { duration: 1000 });
   }
 
   const soundLabel = audioButton.querySelector('span');
   document.querySelectorAll('.site-header nav a,.brand span,.sound > span,.contact-links > a,.back-top span').forEach(decorateLabel);
-  const music = new window.Audio('assets/audio/workbench-loop.wav');
-  music.preload = 'none';
-  music.loop = true;
-  music.volume = .75;
   let audio = null;
   let enabled = false;
   let lastHover = 0;
@@ -233,23 +254,22 @@
   }
 
   audioButton.addEventListener('click', async () => {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
     enabled = !enabled;
     audioButton.setAttribute('aria-pressed', String(enabled));
     prepareLabel(soundLabel).real.textContent = enabled ? 'SOUND ON' : 'SOUND OFF';
     decode(soundLabel);
-    if (!enabled) {
-      music.pause();
-      return;
-    }
-    music.play().catch(() => {});
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (!Audio) return;
+    if (!enabled) return;
     try {
       audio ||= new Audio();
       await audio.resume();
       cue('select');
     } catch {
-      // The music can still play through the media element.
+      enabled = false;
+      audioButton.setAttribute('aria-pressed', 'false');
+      prepareLabel(soundLabel).real.textContent = 'SOUND OFF';
+      finishDecode(soundLabel);
     }
   });
 
@@ -265,7 +285,7 @@
     cue('select');
   });
 
-  window.PortfolioUI = { lenis, scrollTo, navigate, observeEntrance, setupEntrances, cue, decorateLabel, playPanelIntro };
+  window.PortfolioUI = { lenis, scrollTo, navigate, observeEntrance, setupEntrances, cue, decorateLabel, playPanelIntro, finishDecode };
   document.fonts.ready.then(() => {
     lenis?.resize();
     ScrollTrigger?.refresh();

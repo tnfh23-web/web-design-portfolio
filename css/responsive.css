@@ -14,7 +14,7 @@
   .hero-name{top:115px;width:max-content;padding:2px 8px;font-size:13px;line-height:24px;--handle:5px}
   .hero-title{top:max(154px,22%);left:var(--edge);font-size:17.3vw;transform:scaleX(.91)}
   .hero-annotation{inset:max(calc(169px + 17vw),53%) var(--edge) auto;min-height:auto;grid-template-columns:1fr 1fr;gap:14px}
-  .graphic-label{writing-mode:initial;transform:none;font-size:11px;min-width:0}
+  .graphic-label{--door-mask:inset(-6px 50%);writing-mode:initial;transform:none;font-size:11px;min-width:0}
   .principles{grid-row:2;grid-column:1/-1;width:min(230px,65vw);height:31px;font-size:15px}
   .hero-discipline{font-size:clamp(9px,2.35vw,14px);letter-spacing:-.04em}
   .artwork{top:auto;bottom:max(6svh,calc(min(18svh,180px) - var(--art-size) + 2px))}
@@ -39,9 +39,10 @@
   .work-sec{--work-height:max(485px,100svh);--reel-center:62%;--work-thumb-width:min(64vw,34svh);--work-focus-height:calc(var(--work-thumb-height) + 24px)}
   .work-sec-grid{padding-top:14px}
   .work-sec .section-title{width:clamp(188px,53vw,318px);--tag-cut:27px}
-  .categories{top:clamp(88px,24vw,148px);translate:none;display:flex;flex-wrap:wrap;gap:4px 13px}
+  .work-view{display:grid;align-content:start;gap:6px;padding-top:clamp(88px,24vw,148px)}
+  .categories{position:relative;top:auto;translate:none;display:flex;flex-wrap:wrap;gap:4px 13px}
   .categories button{min-height:32px;font-size:12px}
-  .work-copy{top:clamp(122px,33vw,188px);width:100%;font-size:clamp(10px,3vw,15px);line-height:1.39}
+  .work-copy{position:relative;top:auto;width:100%;background:var(--paper);font-size:clamp(10px,3vw,15px);line-height:1.39}
   .work-reel{clip-path:inset(clamp(169px,44vw,250px) 0 0)}
   .work-focus{width:min(80vw,calc(var(--work-thumb-width) + 36px))}
   .work-focus i{width:10px;border-width:3px}
@@ -56,7 +57,8 @@
   .project-panel-body{grid-template-columns:1fr;padding-top:17px;gap:15px;margin:0}
   .project-preview{grid-row:1;--handle:5px}
   .project-contribution,.project-tech{font-size:11px;margin-bottom:9px}
-  .project-tech{display:block;white-space:normal}
+  .project-tech{--door-travel:.5em;display:block;white-space:normal}
+  .project-dialog.is-ready .project-tech>span{--door-text:fade-in}
   .project-tech b{padding-inline:2px}
   .project-panel-copy h2{font-size:27px;margin-bottom:9px}
   .project-summary{font-size:14px}
