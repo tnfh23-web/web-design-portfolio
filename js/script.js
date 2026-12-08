@@ -134,7 +134,6 @@ let lastFocus;
 let closing = false;
 let panelTimer;
 let memory = '';
-let workScroll = 0;
 
 function showProject(next) {
   for (const line of description.children) ui.finishDecode(line);
@@ -265,6 +264,7 @@ function goToProject(next, focus = false) {
   const target = Math.max(0, Math.min(visibleEntries.length - 1, next));
   const button = visibleEntries[target].button;
   const y = trigger.start + target * stride;
+  trigger.getTween(true)?.kill?.();
   ui.scrollTo(y, {
     onComplete: () => {
       if (focus && button.isConnected) button.focus({ preventScroll: true });
@@ -333,10 +333,20 @@ rail.addEventListener('keydown', event => {
   goToProject(index + amount, true);
 });
 
+function centerDetailProject(button) {
+  const projectIndex = visibleEntries.findIndex(entry => entry.button === button);
+  if (projectIndex < 0) return;
+  trigger.getTween(true)?.kill?.();
+  ui.lenis?.resize();
+  const position = Math.round(trigger.start + projectIndex * stride);
+  if (window.scrollY !== position) ui.scrollTo(position, { immediate: true, force: true });
+  paintReel(window.scrollY - trigger.start);
+}
+
 function openWork(current, button) {
   if (dialog.open || closing) return;
   lastFocus = button;
-  workScroll = window.scrollY;
+  centerDetailProject(button);
   detailType.textContent = current.type;
   dialog.querySelector('#project-title').textContent = current.title;
   dialog.querySelector('[data-detail-summary]').textContent = current.summary;
@@ -399,8 +409,7 @@ function finishClose() {
   dialog.close();
   document.documentElement.style.overflow = memory;
   ui.lenis?.start();
-  if (window.scrollY !== workScroll) ui.scrollTo(workScroll, { immediate: true, force: true });
-  paintReel(trigger.scroll() - trigger.start);
+  centerDetailProject(lastFocus);
   lastFocus?.focus({ preventScroll: true });
 }
 
