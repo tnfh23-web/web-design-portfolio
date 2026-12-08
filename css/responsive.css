@@ -10,7 +10,8 @@
   .brand,.sound{font-size:12px;width:auto;padding:0 10px;min-height:38px}
   .brand svg{width:12px;margin-left:-5px;margin-top:7px}
   .sound-icon{width:20px;height:12px}
-  .hero-sec{--art-size:min(clamp(95px,34vw,180px),24svh);background-size:17px 17px}
+  .hero-sec,.about-intro{--dot-grid-step:17px}
+  .hero-sec{--art-size:min(clamp(95px,34vw,180px),24svh)}
   .hero-name{top:115px;width:max-content;padding:2px 8px;font-size:13px;line-height:24px;--handle:5px}
   .hero-title{top:max(154px,22%);left:var(--edge);font-size:17.3vw;transform:scaleX(.91)}
   .hero-annotation{inset:max(calc(169px + 17vw),53%) var(--edge) auto;min-height:auto;grid-template-columns:1fr 1fr;gap:14px}
@@ -20,6 +21,9 @@
   .artwork{top:auto;bottom:max(6svh,calc(min(18svh,180px) - var(--art-size) + 2px))}
   .artwork-set{gap:12px;padding-right:12px}
   .artwork-set button{width:var(--art-size)}
+  .about-intro{--intro-distance:min(65svh,550px)}
+  .about-slogan{font-size:clamp(27px,7.8vw,55px)}
+  .about-intro-echoes>span:nth-child(5){display:none}
   .about-sec-grid{min-height:0;padding-top:44px;padding-bottom:62px}
   .section-title{height:clamp(75px,21vw,127px);font-size:clamp(61px,17.7vw,106px);padding-left:8px}
   .about-sec .section-title{width:clamp(215px,60vw,365px);--tag-cut:32px}
