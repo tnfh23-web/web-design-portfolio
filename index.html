@@ -192,13 +192,17 @@
   </main>
 
   <div class="portfolio-pet" hidden>
-    <button class="pet-button" type="button" aria-label="픽셀봇 뛰게 하기">
+    <button class="pet-button" type="button" aria-label="픽셀봇과 놀기">
       <span class="pet-sprite" aria-hidden="true">
         <span class="pet-head"><span class="pet-screen"><i></i><i></i></span></span>
         <span class="pet-feet"><i></i><i></i></span>
       </span>
     </button>
-    <p class="pet-bubble" id="pet-message" hidden></p>
+    <p class="pet-bubble" id="pet-message" hidden>
+      <span class="pet-bubble-width" aria-hidden="true"></span>
+      <span class="pet-bubble-text" aria-hidden="true"></span>
+      <span class="pet-bubble-transcript visually-hidden"></span>
+    </p>
   </div>
 
   <dialog class="project-dialog" aria-labelledby="project-title" data-lenis-prevent>
