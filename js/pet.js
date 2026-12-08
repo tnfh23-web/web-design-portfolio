@@ -1,39 +1,27 @@
-const hints = {
-  home: [
-    ({ sound }) => !sound && '오른쪽 위 SOUND OFF를 눌러보세요. 배경음과 효과음이 켜져요.',
-    ({ touch }) => touch
-      ? '아래 흑백 이미지를 누르면 멈추면서 원래 색이 보여요.'
-      : '아래 흑백 이미지에 마우스를 올리면 멈추면서 원래 색이 보여요.',
-    '저를 잡고 위로 끌어보세요. 바닥보다 전망이 좋거든요.',
-  ],
-  slogan: [
-    '스크롤을 내리면 가운데 단어들이 모였다가 격자 위로 펼쳐져요.',
-    '스크롤을 반대로 돌리면 격자 위 단어들이 다시 가운데로 모여요.',
-  ],
-  about: [
-    '사진 옆 PROJECT를 보면 수로님이 참여한 작업을 확인할 수 있어요.',
-    '아래로 더 내려가면 WORK에서 실제 결과물을 볼 수 있어요.',
-  ],
-  work: [
-    '프로젝트 썸네일을 누르면 오른쪽에서 상세 화면이 열려요.',
-    'Branding 같은 분류 이름을 누르면 해당 분류의 첫 작업으로 이동해요.',
-    '스크롤을 내리면 괄호 안에 다음 프로젝트가 들어와요.',
-    '상세 화면에 있는 링크로 작업 사이트나 제작 과정을 볼 수 있어요.',
-  ],
-  skills: [
-    '떨어진 태그를 잡아 움직여보세요. 휙 움직이다 놓으면 날아가요.',
-    ({ touch }) => !touch && '탭 키로 태그를 선택하고 방향키로도 움직일 수 있어요.',
-    '떨어진 태그끼리 부딪혀요. 다른 태그 쪽으로 던져볼래요?',
-  ],
-  contact: [
-    '아래 TOP 버튼을 누르면 표지로 돌아가요.',
-    'GitHub와 Blog 링크도 여기 있어요. 작업 코드나 기록이 궁금하면 들러보세요.',
-  ],
-};
-const extraHints = [
-  '상단 메뉴의 VIBE로 가면 리플로우와 잔상을 볼 수 있어요.',
-  '위로 조금 스크롤하면 상단 메뉴가 다시 나와요.',
-  'WORK에서 열어 둔 상세 화면은 Esc 키로도 닫을 수 있어요.',
+const chatter = [
+  '안녕하세요? 저는 여기 사는 픽셀봇이에요.',
+  '오늘도 바닥 순찰 중이에요. 같이 걸을래요?',
+  ({ sound }) => sound
+    ? '지금 들리는 소리, 저도 좋아해요.'
+    : '위쪽 SOUND OFF를 누르면 배경음이랑 효과음이 들려요.',
+  '어디까지 구경하셨어요?',
+  'WORK에서 프로젝트 썸네일을 누르면 오른쪽에서 상세 화면이 열려요.',
+  '저는 한 바퀴 더 돌고 올게요.',
+  '잠깐 쉬어도 돼요. 저도 작은 다리로 걷다 보면 힘들거든요.',
+  ({ touch }) => touch
+    ? '표지의 흑백 이미지를 한 번 누르면 멈추고 색이 돌아와요.'
+    : '표지의 흑백 이미지에 마우스를 올리면 멈추고 색이 돌아와요.',
+  '저랑 눈 마주쳤죠?',
+  '저를 잡고 위로 끌어볼래요? 높은 데선 뭐가 보일까요?',
+  'WORK의 분류 이름을 누르면 그 분류의 첫 작업으로 바로 가요.',
+  '오늘 뭐가 제일 마음에 들었어요?',
+  '어라, 방금 지나온 데가 여기였나요?',
+  '떨어진 스킬 태그도 잡을 수 있어요. 움직이다 놓으면 날아가요.',
+  '여기서 잠깐만요. 발이 꼬였어요.',
+  '낯익은 화면인데도 다시 보면 새로 보여요.',
+  '상단의 VIBE를 누르면 리플로우와 잔상으로 바로 갈 수 있어요.',
+  '혹시 저도 저 괄호 안에 들어갈 수 있을까요?',
+  '한 바퀴 다 돌면 또 인사할게요.',
 ];
 const tapReplies = [
   '삑! 놀랐잖아요.',
@@ -45,6 +33,10 @@ const dragReplies = [
   '우와, 여기서 보니까 화면이 다 보여요.',
   '저 지금 배터리 없이 날고 있어요!',
 ];
+const chatPauses = [1250, 1600, 1150, 1900];
+const gravity = 2350;
+const accelerate = 'cubic-bezier(.3333,0,.6667,.3333)';
+const decelerate = 'cubic-bezier(.3333,.6667,.6667,1)';
 
 export function setupPet(reducedMotion) {
   const pet = document.querySelector('.portfolio-pet');
@@ -56,21 +48,19 @@ export function setupPet(reducedMotion) {
   const sprite = pet.querySelector('.pet-sprite');
   const dialog = document.querySelector('.project-dialog');
   const sound = document.querySelector('.site-header .sound');
-  const work = document.getElementById('work');
   const touch = matchMedia('(hover: none)');
-  const sections = [...document.querySelector('main').children];
-  const hintCursors = new Map();
   let offset = 0;
-  let rightmostX = 0;
+  let centerOffset = 0;
   let trackWidth = 0;
   let direction = -1;
   let walk;
   let hop;
-  let timer;
+  let landing;
+  let walkTimer;
+  let chatTimer;
   let speechTimer;
   let typeTimer;
-  let nextSpeech = performance.now() + 2100;
-  let extraLine = 0;
+  let chatLine = 0;
   let tapLine = 0;
   let dragLine = 0;
   let pointing = false;
@@ -79,18 +69,24 @@ export function setupPet(reducedMotion) {
 
   function measureTrack() {
     const right = parseFloat(getComputedStyle(pet).right);
-    rightmostX = innerWidth - right - button.offsetWidth;
+    const width = button.offsetWidth;
+    const rightmostX = innerWidth - right - width;
     trackWidth = Math.max(0, rightmostX - Math.max(14, right));
+    centerOffset = (innerWidth - width) / 2 - rightmostX;
   }
 
   function setOffset(value) {
     offset = Math.max(-trackWidth, Math.min(0, value));
     pet.style.setProperty('--pet-offset', offset + 'px');
-    const left = rightmostX + offset;
-    pet.classList.toggle('bubble-right', left < Math.min(230, innerWidth * .52));
+    orientBubble(offset);
+  }
+
+  function orientBubble(position) {
+    pet.classList.toggle('bubble-right', position < centerOffset);
   }
 
   function stopWalking() {
+    clearTimeout(walkTimer);
     if (!walk) return;
     const transform = getComputedStyle(pet).transform;
     setOffset(new DOMMatrixReadOnly(transform).m41);
@@ -99,33 +95,17 @@ export function setupPet(reducedMotion) {
     pet.classList.remove('is-walking');
   }
 
-  function currentSection() {
-    if (pet.classList.contains('is-at-contact')) return 'contact';
-    const marker = innerHeight * .56;
-    const current = sections.find(section => {
-      const rect = section.getBoundingClientRect();
-      return rect.top <= marker && rect.bottom > marker;
-    });
-    return current?.id || (current?.classList.contains('about-intro') ? 'slogan' : 'skills');
-  }
-
-  function nextHint(section) {
-    const lines = hints[section];
-    let index = hintCursors.get(section) ?? 0;
-    const device = { sound: sound.getAttribute('aria-pressed') === 'true', touch: touch.matches };
-    while (index < lines.length) {
-      const line = lines[index++];
-      hintCursors.set(section, index);
-      const message = typeof line === 'function' ? line(device) : line;
-      if (message) return message;
-    }
-    return extraHints[extraLine++ % extraHints.length];
-  }
-
-  function prioritizeHint() {
-    if (hintCursors.has(currentSection())) return;
-    nextSpeech = Math.min(nextSpeech, performance.now() + 800);
-    schedule(850);
+  function scheduleChatter(delay = chatPauses[chatLine % chatPauses.length]) {
+    clearTimeout(chatTimer);
+    if (document.hidden || drag || dialog.open || !bubble.hidden) return;
+    chatTimer = setTimeout(() => {
+      if (document.hidden || drag || dialog.open) return;
+      const line = chatter[chatLine++ % chatter.length];
+      say(typeof line === 'function' ? line({
+        sound: sound.getAttribute('aria-pressed') === 'true',
+        touch: touch.matches,
+      }) : line);
+    }, delay);
   }
 
   function finishSpeech() {
@@ -133,23 +113,21 @@ export function setupPet(reducedMotion) {
     clearTimeout(typeTimer);
     bubble.hidden = true;
     pet.classList.remove('is-speaking');
-    schedule(1200);
+    scheduleChatter();
   }
 
   function say(message, held = false) {
-    stopWalking();
-    clearTimeout(timer);
+    clearTimeout(chatTimer);
     clearTimeout(speechTimer);
     clearTimeout(typeTimer);
     bubbleWidth.textContent = message;
     transcript.textContent = message;
     const letters = Array.from(message);
-    const duration = Math.max(3100, letters.length * 32 + 2400);
+    const duration = Math.max(2300, letters.length * 31 + 1850);
     const typed = document.createTextNode(reducedMotion.matches ? message : '');
     bubbleText.replaceChildren(typed);
     bubble.hidden = false;
     pet.classList.add('is-speaking');
-    nextSpeech = performance.now() + duration + 5800;
     if (!reducedMotion.matches) {
       let index = 0;
       const typeNext = () => {
@@ -162,30 +140,22 @@ export function setupPet(reducedMotion) {
     if (!held) speechTimer = setTimeout(finishSpeech, duration);
   }
 
-  function schedule(delay) {
-    clearTimeout(timer);
-    if (document.hidden || walk || !bubble.hidden) return;
-    timer = setTimeout(wake, delay);
+  function scheduleWalk(delay = 650) {
+    clearTimeout(walkTimer);
+    if (document.hidden || walk || landing || drag || hop || dialog.open ||
+        reducedMotion.matches || pointing || button.matches(':focus-visible')) return;
+    walkTimer = setTimeout(startWalking, delay);
   }
 
-  function wake() {
-    if (dialog.open || drag || hop) {
-      schedule(700);
-      return;
-    }
-    if (performance.now() >= nextSpeech) {
-      say(nextHint(currentSection()));
-      return;
-    }
-    if (reducedMotion.matches || pointing || button.matches(':focus-visible')) {
-      schedule(500);
-      return;
-    }
+  function startWalking() {
     const start = offset;
     if (start > -6) direction = -1;
     else if (start < -trackWidth + 6) direction = 1;
     const step = Math.min(206, innerWidth * .28);
-    setOffset(start + direction * step);
+    const end = start + direction * step;
+    // Change the bubble's side at the middle so it stays inside the viewport.
+    setOffset((start - centerOffset) * (end - centerOffset) < 0 ? centerOffset : end);
+    orientBubble((start + offset) / 2);
     const duration = Math.max(420, Math.abs(offset - start) * 10);
     sprite.style.setProperty('--pet-look', direction * 2 + 'px');
     pet.classList.add('is-walking');
@@ -196,12 +166,34 @@ export function setupPet(reducedMotion) {
     walk.onfinish = () => {
       walk = undefined;
       pet.classList.remove('is-walking');
-      schedule(1150);
+      scheduleWalk(800);
+    };
+  }
+
+  function dropFrom(height) {
+    if (reducedMotion.matches || height < 2) {
+      scheduleWalk();
+      return;
+    }
+    const fallTime = Math.sqrt(2 * height / gravity);
+    const rebound = Math.min(18, height * .105);
+    const bounceTime = Math.sqrt(2 * rebound / gravity);
+    const total = fallTime + 2 * bounceTime;
+    landing = pet.animate([
+      { translate: `0 ${-height}px`, easing: accelerate },
+      { translate: '0 0px', offset: fallTime / total, easing: decelerate },
+      { translate: `0 ${-rebound}px`, offset: (fallTime + bounceTime) / total, easing: accelerate },
+      { translate: '0 0px' },
+    ], { duration: total * 1000 });
+    landing.onfinish = () => {
+      landing = undefined;
+      scheduleWalk();
     };
   }
 
   button.addEventListener('click', event => {
     if (dragged && event.detail) return;
+    stopWalking();
     say(tapReplies[tapLine++ % tapReplies.length]);
     if (reducedMotion.matches) return;
     hop?.cancel();
@@ -212,31 +204,35 @@ export function setupPet(reducedMotion) {
     ], { duration: 310, easing: 'ease-in-out' });
     hop.onfinish = () => {
       hop = undefined;
-      schedule(550);
+      scheduleWalk();
     };
   });
   button.addEventListener('pointerenter', event => {
     if (event.pointerType !== 'mouse') return;
     pointing = true;
     stopWalking();
-    schedule(550);
   });
   button.addEventListener('pointerleave', () => {
     pointing = false;
-    schedule(550);
+    scheduleWalk();
   });
-  button.addEventListener('focus', () => {
-    stopWalking();
-    schedule(550);
-  });
-  button.addEventListener('blur', () => schedule(550));
+  button.addEventListener('focus', stopWalking);
+  button.addEventListener('blur', () => scheduleWalk());
 
   button.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
     stopWalking();
+    clearTimeout(chatTimer);
+    hop?.cancel();
+    hop = undefined;
     dragged = false;
     const translateY = parseFloat(getComputedStyle(pet).translate.split(' ')[1]) || 0;
     const top = button.getBoundingClientRect().top - translateY;
+    if (landing) {
+      pet.style.setProperty('--pet-drag-y', translateY + 'px');
+      landing.cancel();
+      landing = undefined;
+    }
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, start: offset, translateY, top };
     button.setPointerCapture(event.pointerId);
   });
@@ -267,13 +263,12 @@ export function setupPet(reducedMotion) {
   function release(event) {
     if (drag?.id !== event.pointerId) return;
     drag = undefined;
-    if (dragged) {
-      pet.classList.remove('is-held', 'bubble-below');
-      pet.style.removeProperty('--pet-drag-y');
-      if (!bubble.hidden) speechTimer = setTimeout(finishSpeech, 2700);
-    } else {
-      schedule(550);
-    }
+    const height = Math.max(0, -(parseFloat(pet.style.getPropertyValue('--pet-drag-y')) || 0));
+    pet.classList.remove('is-held', 'bubble-below');
+    pet.style.removeProperty('--pet-drag-y');
+    dropFrom(height);
+    if (dragged && !bubble.hidden) speechTimer = setTimeout(finishSpeech, 2300);
+    else scheduleChatter();
   }
   button.addEventListener('pointerup', release);
   button.addEventListener('lostpointercapture', release);
@@ -282,44 +277,46 @@ export function setupPet(reducedMotion) {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      clearTimeout(timer);
       stopWalking();
+      clearTimeout(chatTimer);
+      if (!drag && !bubble.hidden) finishSpeech();
     } else {
-      schedule(700);
+      scheduleWalk();
+      scheduleChatter(700);
     }
   });
   reducedMotion.addEventListener('change', () => {
     stopWalking();
     hop?.cancel();
     hop = undefined;
+    landing?.cancel();
+    landing = undefined;
     if (reducedMotion.matches && !bubble.hidden) {
       clearTimeout(typeTimer);
       bubbleText.textContent = transcript.textContent;
     }
-    schedule(500);
+    scheduleWalk();
   });
   window.addEventListener('resize', () => {
     stopWalking();
     measureTrack();
     setOffset(offset);
-    schedule(1100);
+    scheduleWalk();
   });
 
-  const avoidControls = new IntersectionObserver(entries => {
-    for (const { target, isIntersecting } of entries) {
-      pet.classList.toggle(target === work ? 'is-at-work' : 'is-at-contact', isIntersecting);
-      if (isIntersecting && target !== work) prioritizeHint();
+  new MutationObserver(() => {
+    if (dialog.open) {
+      stopWalking();
+      clearTimeout(chatTimer);
+      if (!bubble.hidden) finishSpeech();
+    } else {
+      scheduleWalk();
+      scheduleChatter();
     }
-  }, { rootMargin: '-65% 0px 0px' });
-  avoidControls.observe(work);
-  avoidControls.observe(document.querySelector('.contact-foot'));
-
-  const guideSections = new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting)) prioritizeHint();
-  }, { rootMargin: '-55% 0px -44%' });
-  sections.forEach(section => guideSections.observe(section));
+  }).observe(dialog, { attributes: true, attributeFilter: ['open'] });
 
   pet.hidden = false;
   measureTrack();
-  schedule(960);
+  scheduleWalk(550);
+  scheduleChatter(1050);
 }
