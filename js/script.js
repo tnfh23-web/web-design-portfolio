@@ -349,7 +349,12 @@ function openWork(current, button) {
   centerDetailProject(button);
   detailType.textContent = current.type;
   dialog.querySelector('#project-title').textContent = current.title;
-  dialog.querySelector('[data-detail-summary]').textContent = current.summary;
+  dialog.querySelector('[data-detail-summary]').replaceChildren(...current.summary.split('\n').map((text, i) => {
+    const line = document.createElement('span');
+    line.textContent = text;
+    line.style.setProperty('--reveal-delay', `${450 + i * 85}ms`);
+    return line;
+  }));
   const contribution = dialog.querySelector('[data-detail-contribution]');
   contribution.textContent = current.contribution || '';
   contribution.parentElement.hidden = !current.contribution;
@@ -368,6 +373,7 @@ function openWork(current, button) {
     link.href = href;
     link.textContent = label;
     link.className = 'clip-button' + (label === 'Process' && i ? ' is-outline' : '');
+    link.style.setProperty('--reveal-delay', `${970 + i * 90}ms`);
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     ui.decorateLabel(link);
@@ -391,6 +397,10 @@ function openWork(current, button) {
 function waitForPanel(callback) {
   clearTimeout(panelTimer);
   const duration = parseFloat(getComputedStyle(panel).transitionDuration) * 1000;
+  if (!duration) {
+    callback();
+    return;
+  }
   panelTimer = setTimeout(callback, duration + 80);
 }
 

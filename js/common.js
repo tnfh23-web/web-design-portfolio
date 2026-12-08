@@ -335,7 +335,7 @@
   }
 
   function playPanelIntro(dialog) {
-    decode(dialog.querySelector('[data-detail-type]'), { duration: 1000 });
+    decode(dialog.querySelector('[data-detail-type]'), { duration: 720, highlight: 'window' });
   }
 
   const soundLabel = audioButton.querySelector('span');

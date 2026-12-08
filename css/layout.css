@@ -157,16 +157,35 @@
 .tech-token{white-space:nowrap}
 .project-panel-copy h2{font:700 calc(46 * var(--u))/1.08 var(--sans);margin-bottom:calc(22 * var(--u))}
 .project-summary{font:400 calc(18 * var(--u))/1.22 var(--sans);white-space:pre-line}
+.project-summary>span{display:block}
 .project-actions{display:flex;flex-wrap:wrap;gap:calc(20 * var(--u));margin-top:calc(42 * var(--u))}
 .project-preview{--frame-line:#686862}
 .project-preview img{width:100%;aspect-ratio:616/301;height:auto;object-fit:cover}
 .motion-on .hero-name.is-visible:not(.is-past)>span{display:block;animation:line-in .48s ease-out calc(var(--reveal-delay,0ms) + 300ms) both}
 .motion-on .profile-image.is-visible:not(.is-past) .profile-crop img{animation:image-in .66s ease-out .44s both}
-.project-dialog:not(.is-ready) :is([data-detail-type],.project-panel-copy,.project-preview){opacity:0}
-.project-dialog.is-ready [data-detail-type]{animation:fade-in .25s ease-out both}
-.project-dialog.is-ready .project-panel-copy{animation:line-in .64s ease-out .14s both}
-.project-dialog.is-ready .project-preview img{animation:fade-in .72s ease-out both}
-.project-dialog .project-panel-copy:focus-within{animation:none;opacity:1}
+.project-dialog:not(.is-ready) :is(.project-panel-head>strong,.project-panel-body){visibility:hidden}
+.project-dialog.is-ready .project-panel-head>strong{animation:line-in .34s ease-out both}
+.project-dialog.is-ready .project-contribution{--reveal-delay:130ms}
+.project-dialog.is-ready .project-tech{--reveal-delay:230ms}
+.project-dialog.is-ready :is(.project-contribution,.project-tech){animation:fade-in .22s ease-out var(--reveal-delay) both}
+.project-dialog.is-ready #project-title{animation:detail-title-in .54s var(--snap) 330ms both}
+.project-dialog.is-ready .project-summary>span{animation:line-in .52s ease-out var(--reveal-delay) both}
+.project-dialog.is-ready .project-preview{--reveal-delay:640ms}
+.project-dialog.is-ready .project-preview img{animation:image-in .62s var(--snap) calc(var(--reveal-delay) + 190ms) both}
+.project-dialog.is-ready .project-actions>a{animation:detail-action-in .56s var(--snap) var(--reveal-delay) both}
+@keyframes detail-title-in{
+  from{clip-path:inset(-8px 100% -8px -8px);opacity:0;translate:0 .22em}
+  to{clip-path:inset(-8px);opacity:1;translate:0}
+}
+@keyframes detail-action-in{
+  from{clip-path:inset(-8px 100% -8px -8px);visibility:hidden}
+  to{clip-path:inset(-8px);visibility:visible}
+}
+@media(prefers-reduced-motion:reduce){
+  .project-dialog::backdrop,.project-dialog[open] .project-panel{transition:none}
+  .project-dialog.is-ready :is(.project-panel-head>strong,.project-contribution,.project-tech,#project-title,.project-summary>span,.project-preview,.project-preview img,.project-preview>i,.brackets>span,.brackets>b,.project-actions>a){animation:none}
+  .project-dialog.is-ready .project-preview::before,.project-dialog.is-ready .project-preview::after{animation:none}
+}
 
 .skills-sec{position:relative;padding-block:clamp(56px,8svh,88px) clamp(64px,9svh,96px)}
 .skills-sec-grid{position:relative;height:clamp(600px,82svh,820px);overflow:clip;touch-action:pan-y}
