@@ -102,14 +102,20 @@
       const unit = event.target.closest('[data-reveal]');
       if (unit && !unit.classList.contains('is-visible')) unit.classList.add('is-past', 'is-visible');
     });
-    const lastUnits = units.filter(node => node.closest('.contact-sec'));
+    const contact = document.querySelector('.contact-sec');
+    const lastUnits = units.filter(node => contact.contains(node));
+    let contactVisible = false;
     const revealPageEnd = () => {
-      if (scrollY + innerHeight < document.documentElement.scrollHeight - 3) return;
+      if (!contactVisible || scrollY + innerHeight < document.documentElement.scrollHeight - 3) return;
       lastUnits.forEach(node => {
         const { top, bottom } = node.getBoundingClientRect();
         if (top < innerHeight && bottom > 0) reveal(node, false);
       });
     };
+    new IntersectionObserver(([entry]) => {
+      contactVisible = entry.isIntersecting;
+      if (contactVisible) revealPageEnd();
+    }).observe(contact);
     window.addEventListener('scroll', revealPageEnd, { passive: true });
   }
 

@@ -33,7 +33,7 @@
 .hero-discipline{justify-self:end;font-size:calc(27 * var(--u));letter-spacing:-.014em}
 .principles{height:calc(64 * var(--u));border-radius:100px;overflow:hidden;color:var(--white);background:var(--ink);display:flex;align-items:center;font-size:calc(32 * var(--u));white-space:nowrap;min-width:0}
 .principles-track{display:flex;width:max-content;flex:none}
-.principles-track:has(.marquee-group){animation:marquee var(--marquee-cycle) linear infinite}
+.principles-track:has(.marquee-group){animation:marquee var(--marquee-cycle) linear infinite reverse}
 .artwork{position:absolute;inset:72.22% 0 auto;overflow:hidden}
 .artwork-track,.marquee-group,.artwork-set{display:flex;flex:none;width:max-content}
 .artwork-set{gap:calc(24 * var(--u));padding-right:calc(24 * var(--u))}
@@ -46,8 +46,8 @@
 .artwork-set .art-color{opacity:0;transition:opacity .31s ease}
 .artwork-set button:is(:hover,:focus-visible,.is-color) .art-color{opacity:1}
 .artwork-set button:focus-visible{outline-offset:-5px}
-.hero-sec.hero-offscreen :is(.principles-track,.artwork-track){animation-play-state:paused}
-@keyframes marquee{to{transform:translate3d(-50%,0,0)}}
+.hero-sec.hero-offscreen .principles-track,.artwork.is-offscreen .artwork-track{animation-play-state:paused}
+@keyframes marquee{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 
 .about-intro{--intro-height:100svh;--intro-distance:284svh;position:relative}
 .about-intro.is-animated{height:calc(var(--intro-height) + var(--intro-distance))}

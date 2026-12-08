@@ -42,9 +42,13 @@ function setupArtworkMarquee() {
   const track = field.querySelector('.artwork-track');
   const hero = field.closest('.hero-sec');
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      hero.classList.toggle('hero-offscreen', !entry.isIntersecting);
-    }).observe(hero);
+    const visibility = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        target.classList.toggle(target === hero ? 'hero-offscreen' : 'is-offscreen', !isIntersecting);
+      }
+    });
+    visibility.observe(hero);
+    visibility.observe(field);
   }
   repeatMarquee(field, track, 33, copy => {
     for (const item of copy.querySelectorAll('[data-reveal]')) {

@@ -9,7 +9,7 @@ function applyFont(context, size, family) {
   if ('letterSpacing' in context) context.letterSpacing = `${size * -.065}px`;
 }
 
-export function createAboutScene(canvas) {
+export function createAboutScene(canvas, makeCanvas) {
   const context = canvas.getContext('2d');
   if (!context) return null;
   let width, height, scaleX, scaleY, perspective, planes, gridWidth, gridHeight, gridCell;
@@ -18,18 +18,14 @@ export function createAboutScene(canvas) {
   const across = {};
   const downward = {};
 
-  function resize() {
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    if (!width || !height) return;
-    const ratio = Math.min(devicePixelRatio, 1.5, Math.sqrt(1_450_000 / (width * height)));
+  function resize({ width: nextWidth, height: nextHeight, ratio, size, family, color }) {
+    width = nextWidth;
+    height = nextHeight;
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     scaleX = canvas.width / width;
     scaleY = canvas.height / height;
     perspective = height * 1.2;
-    const style = getComputedStyle(canvas);
-    const size = parseFloat(style.fontSize);
     const compact = width <= 760;
     const fieldWidth = width * (compact ? 3.2 : 2.28);
     const fieldHeight = height * (compact ? 2.6 : 2.82);
@@ -39,19 +35,19 @@ export function createAboutScene(canvas) {
     planes = planeSizes.map((count, index) => {
       const vocabulary = index === 2 ? details : topics;
       const glyphSize = size * fontScales[index];
-      applyFont(context, glyphSize, style.fontFamily);
+      applyFont(context, glyphSize, family);
       const sprites = vocabulary.map(label => {
-        const image = document.createElement('canvas');
+        const image = makeCanvas();
         const labelWidth = Math.ceil(context.measureText(label).width + 8);
         const labelHeight = Math.ceil(glyphSize * 1.35);
         image.width = Math.ceil(labelWidth * 1.5);
         image.height = Math.ceil(labelHeight * 1.5);
         const ink = image.getContext('2d');
         ink.scale(image.width / labelWidth, image.height / labelHeight);
-        applyFont(ink, glyphSize, style.fontFamily);
+        applyFont(ink, glyphSize, family);
         ink.textAlign = 'center';
         ink.textBaseline = 'middle';
-        ink.fillStyle = style.color;
+        ink.fillStyle = color;
         ink.fillText(label, labelWidth / 2, labelHeight / 2);
         return { image, width: labelWidth, height: labelHeight };
       });
@@ -159,7 +155,7 @@ export function createAboutScene(canvas) {
     paintGrid();
     for (const index of [1, 0, 2]) {
       const { labels, z } = planes[index];
-      paintLabels(labels, z, layers[index].opacity);
+      paintLabels(labels, z, layers[index]);
     }
   }
 

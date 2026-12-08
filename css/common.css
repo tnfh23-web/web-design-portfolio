@@ -62,7 +62,7 @@ body{background:var(--paper);color:var(--ink);font:400 16px/1.45 var(--mono)}
 .frame-open::after{left:0;bottom:0;transform:translate(-50%,50%)}
 .motion-on [data-reveal]:not(.is-visible):not(:focus-within){visibility:hidden}
 .motion-on [data-reveal].is-visible{animation-delay:var(--reveal-delay,0ms);animation-fill-mode:both}
-.motion-on [data-reveal].is-past,.motion-on [data-reveal].is-past *{animation:none!important}
+.motion-on [data-reveal].is-past,.motion-on [data-reveal].is-past :not(.principles-track){animation:none!important}
 .motion-on [data-reveal="line"].is-visible{animation-name:line-in;animation-duration:.68s;animation-timing-function:ease-out}
 .motion-on [data-reveal="fade"].is-visible{animation-name:fade-in;animation-duration:.58s;animation-timing-function:ease-out}
 .motion-on [data-reveal="wipe"].is-visible{animation-name:wipe-in;animation-duration:.76s;animation-timing-function:cubic-bezier(.22,.65,.35,1)}

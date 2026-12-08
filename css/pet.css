@@ -80,7 +80,7 @@
 .portfolio-pet.is-walking .pet-sprite { animation: pet-step .27s steps(2, end) infinite alternate; }
 .portfolio-pet.is-walking .pet-feet i { animation: pet-feet .27s steps(2, end) infinite alternate; }
 .portfolio-pet.is-walking .pet-feet i:last-child { animation-direction: alternate-reverse; }
-.pet-button[aria-expanded="true"] .pet-screen i { transform: translateX(var(--pet-look, 0px)) scaleY(.62); }
+.portfolio-pet.is-speaking .pet-screen i { transform: translateX(var(--pet-look, 0px)) scaleY(.62); }
 .pet-button:active .pet-sprite { translate: 0 1px; }
 
 .pet-bubble {
@@ -97,6 +97,11 @@
   clip-path: polygon(0 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 5px),79% calc(100% - 5px),79% 100%,72% calc(100% - 5px),0 calc(100% - 5px));
   pointer-events: none;
   animation: pet-speak .23s var(--snap) both;
+}
+.portfolio-pet.bubble-right .pet-bubble {
+  right: auto;
+  left: 3px;
+  clip-path: polygon(0 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 5px),28% calc(100% - 5px),21% 100%,21% calc(100% - 5px),0 calc(100% - 5px));
 }
 
 @keyframes pet-step { to { translate: 0 -2px; } }

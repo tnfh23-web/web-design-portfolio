@@ -1,47 +1,46 @@
 const sectionMessages = {
-  home: '반가워요. 저는 수로의 픽셀봇이에요.',
-  slogan: '이 격자를 따라가면 수로님 소개가 나와요.',
-  about: '수로님은 화면 속 작은 디테일도 그냥 지나치지 않아요.',
+  home: '잠깐 구경하고 가실래요?',
+  slogan: '저 격자는 어디까지 이어질까요?',
+  about: '수로님을 소개할 차례네요.',
   work: '프로젝트 썸네일을 누르면 오른쪽에서 상세 화면이 열려요.',
-  skills: '떨어진 태그는 잡아서 던져볼 수 있어요.',
-  contact: '끝까지 와주셨네요. 같이 걸어서 좋았어요.',
+  skills: '저 태그들, 잡아서 던질 수도 있어요.',
+  contact: '끝까지 같이 걸었네요.',
 };
+const idleMessages = ['잠깐 충전 중이에요.', '여기도 한 바퀴 돌아볼게요.', '저도 같이 구경 중이에요.'];
 
 export function setupPet(reducedMotion) {
   const pet = document.querySelector('.portfolio-pet');
   const button = pet.querySelector('.pet-button');
   const bubble = pet.querySelector('.pet-bubble');
-  const announcement = pet.querySelector('[role="status"]');
   const sprite = pet.querySelector('.pet-sprite');
+  const dialog = document.querySelector('.project-dialog');
   const sections = [...document.querySelector('main').children];
+  const visited = new Set();
   let offset = 0;
+  let direction = -1;
   let walk;
-  let walkTimer;
+  let hop;
+  let timer;
   let speechTimer;
+  let nextSpeech = performance.now() + 2100;
+  let idleLine = 0;
   let pointing = false;
   let drag;
   let dragged = false;
-  let lastSection;
-  let greeted = false;
-  const workGuide = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting || document.querySelector('.project-dialog').open) return;
-    workGuide.disconnect();
-    greeted = true;
-    stopWalking();
-    showSpeech(sectionMessages.work, 5800);
-  }, { rootMargin: '-50% 0px -49%' });
 
   function range() {
-    return Math.min(340, innerWidth * .26);
+    // Keep the same bottom track on touchscreens, with room for footer controls.
+    return innerWidth <= 760 ? innerWidth * .49 : Math.max(0, innerWidth - 115);
   }
 
   function setOffset(value) {
     offset = Math.max(-range(), Math.min(0, value));
     pet.style.setProperty('--pet-offset', offset + 'px');
+    const left = innerWidth - 76 + offset;
+    pet.classList.toggle('bubble-right', left < Math.min(230, innerWidth * .52));
   }
 
   function stopWalking() {
-    clearTimeout(walkTimer);
     if (!walk) return;
     const transform = getComputedStyle(pet).transform;
     setOffset(new DOMMatrixReadOnly(transform).m41);
@@ -50,84 +49,105 @@ export function setupPet(reducedMotion) {
     pet.classList.remove('is-walking');
   }
 
-  function scheduleWalk(delay = 6500) {
-    clearTimeout(walkTimer);
-    if (reducedMotion.matches || document.hidden || pointing || drag || !bubble.hidden || button.matches(':focus-visible')) return;
-    walkTimer = setTimeout(() => {
-      const start = offset;
-      const goal = start < -range() / 2 ? 0 : -range();
-      const duration = Math.max(650, Math.abs(goal - start) * 9);
-      setOffset(goal);
-      sprite.style.setProperty('--pet-look', goal < start ? '-2px' : '2px');
-      pet.classList.add('is-walking');
-      walk = pet.animate(
-        [{ transform: `translateX(${start}px)` }, { transform: `translateX(${goal}px)` }],
-        { duration, easing: 'cubic-bezier(.38,.12,.62,.88)' },
-      );
-      walk.onfinish = () => {
-        walk = undefined;
-        pet.classList.remove('is-walking');
-        sprite.style.removeProperty('--pet-look');
-        if (!greeted) {
-          greeted = true;
-          showSpeech('앗, 새 손님이다.', 3200);
-        } else {
-          scheduleWalk();
-        }
-      };
-    }, delay);
-  }
-
-  function hideSpeech() {
-    clearTimeout(speechTimer);
-    bubble.hidden = true;
-    button.setAttribute('aria-expanded', 'false');
-    announcement.textContent = '';
-    scheduleWalk();
-  }
-
-  function speak() {
-    stopWalking();
-    greeted = true;
+  function currentSection() {
+    if (pet.classList.contains('is-at-contact')) return 'contact';
     const marker = innerHeight * .56;
     const current = sections.find(section => {
       const rect = section.getBoundingClientRect();
       return rect.top <= marker && rect.bottom > marker;
     });
-    const key = pet.classList.contains('is-at-contact') ? 'contact'
-      : current?.id || (current?.classList.contains('about-intro') ? 'slogan' : 'skills');
-    const canFollowUp = key !== 'work' && key === lastSection && bubble.textContent === sectionMessages[key];
-    const message = canFollowUp ? '여기 있어요. 또 말 걸어주세요.' : sectionMessages[key];
-    if (key === 'work') workGuide.disconnect();
-    lastSection = key;
-    showSpeech(message, 5800);
-    announcement.textContent = message;
+    return current?.id || (current?.classList.contains('about-intro') ? 'slogan' : 'skills');
   }
 
-  function showSpeech(message, duration) {
+  function finishSpeech() {
+    clearTimeout(speechTimer);
+    bubble.hidden = true;
+    pet.classList.remove('is-speaking');
+    schedule(1200);
+  }
+
+  function say(message, duration) {
+    stopWalking();
+    clearTimeout(timer);
+    clearTimeout(speechTimer);
     bubble.textContent = message;
     bubble.hidden = false;
-    button.setAttribute('aria-expanded', 'true');
-    clearTimeout(speechTimer);
-    speechTimer = setTimeout(hideSpeech, duration);
+    pet.classList.add('is-speaking');
+    nextSpeech = performance.now() + duration + 6800;
+    speechTimer = setTimeout(finishSpeech, duration);
+  }
+
+  function schedule(delay) {
+    clearTimeout(timer);
+    if (document.hidden || !bubble.hidden) return;
+    timer = setTimeout(wake, delay);
+  }
+
+  function wake() {
+    if (dialog.open || drag || hop) {
+      schedule(700);
+      return;
+    }
+    if (performance.now() >= nextSpeech) {
+      const section = currentSection();
+      const firstVisit = !visited.has(section);
+      const message = firstVisit ? sectionMessages[section] : idleMessages[idleLine++ % idleMessages.length];
+      visited.add(section);
+      say(message, section === 'work' && firstVisit ? 5300 : 3200);
+      return;
+    }
+    if (reducedMotion.matches || pointing || button.matches(':focus-visible')) {
+      schedule(500);
+      return;
+    }
+    const start = offset;
+    if (start > -6) direction = -1;
+    else if (start < -range() + 6) direction = 1;
+    const step = Math.min(206, innerWidth * .28);
+    setOffset(start + direction * step);
+    const duration = Math.max(420, Math.abs(offset - start) * 10);
+    sprite.style.setProperty('--pet-look', direction * 2 + 'px');
+    pet.classList.add('is-walking');
+    walk = pet.animate([
+      { transform: `translateX(${start}px)` },
+      { transform: `translateX(${offset}px)` },
+    ], { duration, easing: 'cubic-bezier(.34,.13,.62,.89)' });
+    walk.onfinish = () => {
+      walk = undefined;
+      pet.classList.remove('is-walking');
+      schedule(1150);
+    };
   }
 
   button.addEventListener('click', event => {
-    if (dragged && event.detail) return;
-    speak();
+    if (dragged && event.detail || reducedMotion.matches) return;
+    stopWalking();
+    hop?.cancel();
+    hop = sprite.animate([
+      { translate: '0 0' },
+      { translate: '0 -11px', offset: .43 },
+      { translate: '0 0' },
+    ], { duration: 310, easing: 'ease-in-out' });
+    hop.onfinish = () => {
+      hop = undefined;
+      schedule(550);
+    };
   });
   button.addEventListener('pointerenter', event => {
     if (event.pointerType !== 'mouse') return;
     pointing = true;
     stopWalking();
+    schedule(550);
   });
   button.addEventListener('pointerleave', () => {
     pointing = false;
-    sprite.style.removeProperty('--pet-look');
-    scheduleWalk();
+    schedule(550);
   });
-  button.addEventListener('focus', stopWalking);
-  button.addEventListener('blur', () => scheduleWalk());
+  button.addEventListener('focus', () => {
+    stopWalking();
+    schedule(550);
+  });
+  button.addEventListener('blur', () => schedule(550));
 
   button.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
@@ -141,42 +161,44 @@ export function setupPet(reducedMotion) {
       const delta = event.clientX - drag.x;
       if (Math.abs(delta) > 7 && !dragged) {
         dragged = true;
-        hideSpeech();
+        if (!bubble.hidden) finishSpeech();
       }
       if (dragged) setOffset(drag.start + delta);
       return;
     }
-    if (event.pointerType === 'mouse') {
-      const rect = button.getBoundingClientRect();
-      const look = (event.clientX - rect.left) / rect.width > .5 ? 2 : -2;
-      sprite.style.setProperty('--pet-look', look + 'px');
-    }
+    if (event.pointerType !== 'mouse') return;
+    const rect = button.getBoundingClientRect();
+    const look = event.clientX > rect.left + rect.width / 2 ? 2 : -2;
+    sprite.style.setProperty('--pet-look', look + 'px');
   });
   function release(event) {
     if (drag?.id !== event.pointerId) return;
     drag = undefined;
-    scheduleWalk();
+    schedule(dragged ? 2200 : 550);
   }
   button.addEventListener('pointerup', release);
   button.addEventListener('lostpointercapture', release);
-  document.addEventListener('pointerdown', event => {
-    if (!bubble.hidden && !pet.contains(event.target)) hideSpeech();
-  });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !bubble.hidden) hideSpeech();
+    if (event.key === 'Escape' && !bubble.hidden) finishSpeech();
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopWalking();
-    else scheduleWalk();
+    if (document.hidden) {
+      clearTimeout(timer);
+      stopWalking();
+    } else {
+      schedule(700);
+    }
   });
   reducedMotion.addEventListener('change', () => {
     stopWalking();
-    scheduleWalk();
+    hop?.cancel();
+    hop = undefined;
+    schedule(500);
   });
   window.addEventListener('resize', () => {
     stopWalking();
     setOffset(offset);
-    scheduleWalk();
+    schedule(1100);
   });
 
   const avoidControls = new IntersectionObserver(entries => {
@@ -186,8 +208,16 @@ export function setupPet(reducedMotion) {
   }, { rootMargin: '-65% 0px 0px' });
   avoidControls.observe(document.querySelector('#work'));
   avoidControls.observe(document.querySelector('.contact-foot'));
+
+  const workGuide = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting || dialog.open) return;
+    workGuide.disconnect();
+    if (visited.has('work')) return;
+    visited.add('work');
+    say(sectionMessages.work, 5300);
+  }, { rootMargin: '-50% 0px -49%' });
   workGuide.observe(document.querySelector('.work-stage'));
 
   pet.hidden = false;
-  scheduleWalk(2300);
+  schedule(960);
 }

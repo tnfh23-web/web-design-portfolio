@@ -1,4 +1,4 @@
-import { createAboutScene } from './about-intro-scene.js';
+import { createAboutRenderer } from './about-intro-renderer.js';
 
 // The timing is in viewport heights of scroll, with depth relative to the viewport.
 const camera = [
@@ -16,14 +16,10 @@ export function setupAboutIntro(gsap) {
   const hero = document.querySelector('.hero-sec-grid');
   const intro = document.querySelector('.about-intro');
   const view = intro.querySelector('.about-intro-view');
-  const canvas = intro.querySelector('.about-intro-canvas');
   const slogan = intro.querySelector('.about-slogan');
   const words = [...slogan.children].map(part => part.firstElementChild);
 
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-    const scene = createAboutScene(canvas);
-    if (!scene) return;
-    intro.classList.add('is-animated');
     const viewState = { rise: 0, depth: 0, pitch: 0, roll: 0 };
     const layers = [{ opacity: 0 }, { opacity: .075 }, { opacity: 0 }];
     let frame = 0;
@@ -37,6 +33,10 @@ export function setupAboutIntro(gsap) {
         if (visible && active) scene.draw(viewState, layers);
       });
     }
+
+    const scene = createAboutRenderer(view.querySelector('.about-intro-canvas'), requestDraw);
+    if (!scene) return;
+    intro.classList.add('is-animated');
 
     function resizeScene() {
       if (!active) return;
@@ -101,7 +101,7 @@ export function setupAboutIntro(gsap) {
       resize.disconnect();
       visibility.disconnect();
       intro.classList.remove('is-animated');
-      canvas.width = canvas.height = 1;
+      scene.destroy();
     };
   });
 }
