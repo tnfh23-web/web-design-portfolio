@@ -193,6 +193,6 @@
 .back-top svg path:last-child{transition:transform .24s var(--snap)}
 .back-top:is(:hover,:focus-visible) svg path:last-child{transform:translateY(-4px)}
 .contact-info{display:grid;justify-items:end;gap:calc(5 * var(--u));font-size:calc(18 * var(--u))}
-.contact-info b{font-size:.76em;background:var(--ink);color:var(--white);width:1.2em;height:1.2em;text-align:center}
+.contact-info b{display:grid;place-items:center;flex:none;width:1.2em;height:1.2em;font-size:.76em;line-height:1;background:var(--ink);color:var(--white)}
 .contact-links{display:flex;align-items:end;gap:calc(12 * var(--u));margin-top:calc(10 * var(--u))}
 .contact-links p{font-size:calc(14 * var(--u));line-height:1.27;margin-right:calc(5 * var(--u))}

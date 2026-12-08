@@ -264,11 +264,6 @@ rail.addEventListener('keydown', event => {
   goToProject(index + amount, true);
 });
 
-document.querySelector('[data-vibe]').addEventListener('click', event => {
-  event.preventDefault();
-  if (location.hash !== '#vibe') history.pushState(null, '', '#vibe');
-  goToProject(projects.findIndex(project => project.category === 'Vibe'));
-});
 if (location.hash === '#vibe') {
   document.fonts.ready.then(() => goToProject(projects.findIndex(project => project.category === 'Vibe')));
 }

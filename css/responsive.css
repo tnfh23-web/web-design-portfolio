@@ -49,7 +49,7 @@
   .work-copy{position:relative;top:auto;width:100%;background:var(--paper);font-size:clamp(10px,3vw,15px);line-height:1.39}
   .work-reel{clip-path:inset(clamp(169px,44vw,250px) 0 0)}
   .work-focus i{border-width:3px}
-  .work-labels{top:auto;bottom:11px;translate:-50% 0;width:100%;font-size:13px;min-height:18px;background:var(--paper);padding:5px 0}
+  .work-labels{top:auto;bottom:11px;translate:-50% 0;width:100%;font-size:13px;min-height:18px;padding:5px 0}
   .work-labels span:last-child{max-width:none}
   .project-panel{--panel-cut:34px;right:var(--edge);width:calc(100% - 2 * var(--edge));height:auto;max-height:calc(100dvh - 28px)}
   .project-panel-scroll{padding:18px;max-height:calc(100dvh - 28px);min-height:0}
