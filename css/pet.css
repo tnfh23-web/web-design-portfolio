@@ -1,0 +1,117 @@
+.portfolio-pet {
+  position: fixed;
+  z-index: 7;
+  right: max(14px, calc((100vw - 1920px) / 2 + 22px), env(safe-area-inset-right));
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--pet-lift, 0px));
+  transform: translateX(var(--pet-offset, 0px));
+  transition: bottom .24s var(--snap);
+}
+
+.pet-button {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.pet-sprite {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 42px;
+  filter: drop-shadow(0 1px 0 var(--paper));
+}
+
+.pet-sprite::before {
+  position: absolute;
+  inset: 0 7px auto auto;
+  width: 3px;
+  height: 9px;
+  background: var(--ink);
+  box-shadow: 3px -3px var(--ink);
+  content: "";
+}
+
+.pet-head {
+  position: absolute;
+  inset: 6px 0 7px;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  clip-path: polygon(3px 0,32px 0,100% 8px,100% calc(100% - 4px),36px 100%,4px 100%,0 calc(100% - 4px),0 3px);
+}
+
+.pet-screen {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  width: 29px;
+  height: 18px;
+  background: var(--paper);
+  clip-path: polygon(0 0,25px 0,100% 4px,100% 100%,0 100%);
+}
+
+.pet-screen i {
+  width: 3px;
+  height: 7px;
+  background: var(--ink);
+  transform: translateX(var(--pet-look, 0px));
+  transition: transform .15s ease-out;
+}
+
+.pet-feet {
+  position: absolute;
+  inset: auto 8px 2px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.pet-feet i {
+  width: 8px;
+  height: 5px;
+  background: var(--ink);
+}
+
+.portfolio-pet.is-walking .pet-sprite { animation: pet-step .27s steps(2, end) infinite alternate; }
+.portfolio-pet.is-walking .pet-feet i { animation: pet-feet .27s steps(2, end) infinite alternate; }
+.portfolio-pet.is-walking .pet-feet i:last-child { animation-direction: alternate-reverse; }
+.pet-button[aria-expanded="true"] .pet-screen i { transform: translateX(var(--pet-look, 0px)) scaleY(.62); }
+.pet-button:active .pet-sprite { translate: 0 1px; }
+
+.pet-bubble {
+  position: absolute;
+  right: 3px;
+  bottom: calc(100% + 5px);
+  width: max-content;
+  max-width: min(230px, 58vw);
+  padding: 9px 13px 14px;
+  color: var(--paper);
+  background: var(--ink);
+  font: 500 13px/1.4 "SUIT", sans-serif;
+  word-break: keep-all;
+  clip-path: polygon(0 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 5px),79% calc(100% - 5px),79% 100%,72% calc(100% - 5px),0 calc(100% - 5px));
+  pointer-events: none;
+  animation: pet-speak .23s var(--snap) both;
+}
+
+@keyframes pet-step { to { translate: 0 -2px; } }
+@keyframes pet-feet { to { translate: 2px -2px; } }
+@keyframes pet-speak { from { opacity: 0; translate: 0 3px; } }
+
+@media (max-width: 760px) {
+  .portfolio-pet { bottom: calc(max(8px, env(safe-area-inset-bottom)) + var(--pet-lift, 0px)); }
+  .portfolio-pet.is-at-work { --pet-lift: 38px; }
+  .portfolio-pet.is-at-contact { --pet-lift: 74px; }
+  .pet-button { width: 46px; height: 46px; }
+  .pet-sprite { scale: .84; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-pet, .pet-screen i { transition: none; }
+  .portfolio-pet.is-walking .pet-sprite, .portfolio-pet.is-walking .pet-feet i, .pet-bubble { animation: none; }
+}

@@ -1,6 +1,7 @@
 import { projects } from './projects.js';
 import { setupSkills } from './skills.js';
 import { setupAboutIntro } from './about-intro.js';
+import { setupPet } from './pet.js';
 
 const ui = window.PortfolioUI;
 const { gsap } = window;
@@ -71,6 +72,7 @@ function setupArtworkMarquee() {
 repeatMarquee(document.querySelector('.principles'), document.querySelector('.principles-track'), 19);
 setupArtworkMarquee();
 setupAboutIntro(gsap);
+setupPet(ui.reducedMotion);
 setupSkills(ui);
 
 const work = document.querySelector('.work-sec');
