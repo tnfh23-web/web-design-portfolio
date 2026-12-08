@@ -21,9 +21,9 @@
   .artwork{top:auto;bottom:max(6svh,calc(min(18svh,180px) - var(--art-size) + 2px))}
   .artwork-set{gap:12px;padding-right:12px}
   .artwork-set button{width:var(--art-size)}
-  .about-intro{--intro-distance:min(65svh,550px)}
-  .about-slogan{font-size:clamp(27px,7.8vw,55px)}
-  .about-intro-echoes>span:nth-child(5){display:none}
+  .about-slogan{font-size:clamp(32px,10vw,61px)}
+  .about-intro-grid{inset:-80% -115%}
+  .about-intro-words{inset:-80% -110%;font-size:clamp(19px,6.6vw,37px)}
   .about-sec-grid{min-height:0;padding-top:44px;padding-bottom:62px}
   .section-title{height:clamp(75px,21vw,127px);font-size:clamp(61px,17.7vw,106px);padding-left:8px}
   .about-sec .section-title{width:clamp(215px,60vw,365px);--tag-cut:32px}
