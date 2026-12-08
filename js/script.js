@@ -2,6 +2,7 @@ import { projects } from './projects.js';
 import { setupSkills } from './skills.js';
 
 const ui = window.PortfolioUI;
+const { gsap } = window;
 
 function repeatMarquee(field, track, duration, prepareCopy = () => {}) {
   const originals = track.firstElementChild;
@@ -67,10 +68,12 @@ setupSkills(ui);
 const work = document.querySelector('.work-sec');
 const stage = work.querySelector('.work-stage');
 const rail = work.querySelector('.work-rail');
+const focusFrame = work.querySelector('.work-focus');
 const categoryButtons = [...work.querySelectorAll('[data-category]')];
 const categoryLabel = work.querySelector('[data-project-category]');
 const titleLabel = work.querySelector('[data-project-name]');
 const description = work.querySelector('.work-copy');
+const labels = [categoryLabel, titleLabel];
 const dialog = document.querySelector('.project-dialog');
 const panel = dialog.querySelector('.project-panel');
 const panelContent = dialog.querySelector('.project-panel-scroll');
@@ -103,11 +106,57 @@ ui.setupEntrances();
 let trigger;
 let stride = 0;
 let index = -1;
+let shown = -1;
+let workMotion;
 let lastFocus;
 let closing = false;
 let panelTimer;
 let memory = '';
 let workScroll = 0;
+
+function showProject(next) {
+  for (const line of description.children) ui.finishDecode(line);
+  if (next === shown) return;
+  cards[shown]?.classList.remove('work-reveal');
+  shown = next;
+  const project = projects[next];
+  cards[next].classList.add('work-reveal');
+  categoryLabel.textContent = project.category;
+  titleLabel.textContent = project.name;
+  description.replaceChildren(...project.lines.map(line => {
+    const text = document.createElement('span');
+    text.className = 'scan-line';
+    text.textContent = line;
+    return text;
+  }));
+}
+
+function revealProject(next, first = false) {
+  workMotion?.kill();
+  if (!gsap || ui.reducedMotion.matches) {
+    showProject(next);
+    gsap?.set(stage, { '--work-door': 1 });
+    gsap?.set([...labels, description], { clearProps: 'opacity' });
+    return;
+  }
+
+  const openAt = first ? .12 : .16;
+  const copyAt = openAt + (first ? .40 : .28);
+  workMotion = gsap.timeline();
+  if (first) {
+    gsap.set(stage, { '--work-door': 0 });
+    gsap.set([...labels, description], { opacity: 0 });
+  } else {
+    workMotion.to(stage, { '--work-door': 0, duration: openAt, ease: 'power2.in' }, 0);
+    workMotion.to([...labels, description], { opacity: 0, duration: .14, ease: 'power1.out' }, 0);
+  }
+
+  workMotion.call(() => showProject(next), [], openAt)
+    .to(stage, { '--work-door': 1, duration: first ? .66 : .48, ease: 'power2.out' }, openAt)
+    .to(labels, { opacity: 1, duration: .29, ease: 'power2.out' }, copyAt)
+    .call(() => ui.decodeLines(description, { duration: first ? 850 : 680 }), [], copyAt + .07)
+    .to(description, { opacity: 1, duration: .18, ease: 'power1.out' }, copyAt + .07);
+}
 
 function selectProject(next) {
   if (next === index) return;
@@ -122,20 +171,14 @@ function selectProject(next) {
   current.classList.add('work-current');
   current.tabIndex = 0;
   current.setAttribute('aria-current', 'true');
-  categoryLabel.textContent = project.category;
-  titleLabel.textContent = project.name;
-  description.replaceChildren(...project.lines.flatMap((line, i) => {
-    const text = document.createElement('span');
-    text.textContent = line;
-    if (i) return [document.createElement('br'), text];
-    return [text];
-  }));
   for (const button of categoryButtons) {
     const active = button.dataset.category === project.category;
     button.toggleAttribute('data-current-category', active);
     button.setAttribute('aria-pressed', String(active || button.dataset.category === 'all' && index === 0));
   }
   work.dataset.project = project.id;
+  if (stage.classList.contains('work-started')) revealProject(next);
+  else showProject(next);
 }
 
 function paintReel(distance) {
@@ -164,6 +207,13 @@ trigger = ScrollTrigger.create({
 const reelSize = new ResizeObserver(measure);
 reelSize.observe(stage);
 reelSize.observe(rail);
+ui.observeEntrance([focusFrame], (_, passed) => {
+  if (!passed) revealProject(index, true);
+  stage.classList.add('work-started');
+});
+ui.reducedMotion.addEventListener('change', () => {
+  if (ui.reducedMotion.matches && stage.classList.contains('work-started')) revealProject(index);
+});
 
 function goToProject(next, focus = false) {
   const target = Math.max(0, Math.min(projects.length - 1, next));
@@ -227,7 +277,6 @@ function openWork(current, button) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     ui.decorateLabel(link);
-    link.addEventListener('click', () => ui.cue('select'));
     return link;
   }));
   memory = document.documentElement.style.overflow;
@@ -242,7 +291,6 @@ function openWork(current, button) {
     dialog.classList.add('is-open');
     closeButton.focus({ preventScroll: true });
     waitForPanel(finishOpen);
-    ui.cue('drawer');
   });
 }
 

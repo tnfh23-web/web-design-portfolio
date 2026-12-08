@@ -1,5 +1,6 @@
 (() => {
   const { gsap, ScrollTrigger, Lenis } = window;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   if (gsap && ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
   const lenis = Lenis ? new Lenis({ smoothWheel: true, lerp: .08, autoRaf: !gsap }) : null;
   if (lenis && gsap) {
@@ -82,13 +83,17 @@
     const units = [...document.querySelectorAll('[data-reveal]')];
     units.forEach(node => node.style.setProperty('--reveal-delay', (Number(node.dataset.delay) || 0) + 'ms'));
     document.documentElement.classList.add('motion-on');
-    observeEntrance(units, (node, passed) => {
+    function reveal(node, passed) {
+      if (node.classList.contains('is-visible')) return;
       if (passed) node.classList.add('is-past');
       node.classList.add('is-visible');
-      if (!node.classList.contains('is-past') && node.dataset.reveal === 'title') {
+      if (passed) return;
+      if (node.dataset.reveal === 'title') {
         decode(node, { duration: 1120, delay: Number(node.dataset.delay) || 0 });
       }
-    });
+      if (node.dataset.reveal === 'scan') decodeLines(node, { delay: 100 });
+    }
+    observeEntrance(units, reveal);
     document.addEventListener('focusin', event => {
       const unit = event.target.closest('[data-reveal]');
       if (unit && !unit.classList.contains('is-visible')) unit.classList.add('is-past', 'is-visible');
@@ -98,7 +103,7 @@
       if (scrollY + innerHeight < document.documentElement.scrollHeight - 3) return;
       lastUnits.forEach(node => {
         const { top, bottom } = node.getBoundingClientRect();
-        if (top < innerHeight && bottom > 0) node.classList.add('is-visible');
+        if (top < innerHeight && bottom > 0) reveal(node, false);
       });
     };
     window.addEventListener('scroll', revealPageEnd, { passive: true });
@@ -120,6 +125,7 @@
   const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const glyphInterval = 42;
   const scrambleWidth = 3;
+  const clearDuration = 140;
   const scramblable = /[A-Za-z0-9]/;
 
   function finishDecode(element) {
@@ -127,14 +133,24 @@
     if (!state) return;
     cancelAnimationFrame(state.frame);
     state.frame = 0;
-    element.classList.remove('is-scanning');
+    element.classList.remove('is-scanning', 'is-scan-pending', 'is-scan-resolving');
   }
 
-  function decode(element, { duration = 1000, delay = 0 } = {}) {
+  function decode(element, { duration = 1000, delay = 0, highlight = false } = {}) {
+    if (reducedMotion.matches) return;
     const state = prepareLabel(element);
     finishDecode(element);
     const { real, effect } = state;
-    effect.replaceChildren(...Array.from(real.childNodes, node => node.cloneNode(true)));
+    const content = Array.from(real.childNodes, node => node.cloneNode(true));
+    if (highlight) {
+      const ink = document.createElement('span');
+      ink.className = 'scan-ink';
+      ink.append(...content);
+      effect.replaceChildren(ink);
+    } else {
+      effect.replaceChildren(...content);
+    }
+    element.classList.toggle('scan-highlight', highlight);
     const walker = document.createTreeWalker(effect, NodeFilter.SHOW_TEXT);
     const runs = [];
     let count = 0;
@@ -148,9 +164,10 @@
     if (!count) return;
 
     const start = performance.now() + delay;
+    const windowWidth = highlight ? count : scrambleWidth;
     let lastCycle = -1;
     let lastFixed = -1;
-    function paint(fixed, cycle, width = scrambleWidth) {
+    function paint(fixed, cycle, width = windowWidth) {
       for (const { node, characters } of runs) {
         node.data = characters.map(({ value, order }) => {
           if (order < 0 || order < fixed) return value;
@@ -162,10 +179,17 @@
 
     function update(time) {
       const progress = (time - start) / duration;
-      if (progress >= 1) return finishDecode(element);
-      if (progress >= 0) {
+      if (progress >= 1) {
+        if (!highlight || time >= start + duration + clearDuration) return finishDecode(element);
+        if (lastFixed !== count) {
+          lastFixed = count;
+          paint(count, 0);
+          element.classList.add('is-scan-resolving');
+        }
+      } else if (progress >= 0) {
+        element.classList.remove('is-scan-pending');
         const cycle = Math.floor((time - start) / glyphInterval);
-        const fixed = Math.floor(progress ** .72 * count);
+        const fixed = Math.floor(progress * count);
         if (cycle !== lastCycle || fixed !== lastFixed) {
           lastCycle = cycle;
           lastFixed = fixed;
@@ -175,9 +199,16 @@
       state.frame = requestAnimationFrame(update);
     }
 
-    paint(0, 0, delay ? 0 : scrambleWidth);
+    paint(0, 0, delay && !highlight ? 0 : windowWidth);
+    if (highlight && delay) element.classList.add('is-scan-pending');
     element.classList.add('is-scanning');
     state.frame = requestAnimationFrame(update);
+  }
+
+  function decodeLines(container, { duration = 650, delay = 0 } = {}) {
+    [...container.children].forEach((line, index) => {
+      decode(line, { duration, delay: delay + index * 100, highlight: true });
+    });
   }
 
   function prepareLabel(element) {
@@ -224,20 +255,26 @@
   }
 
   const soundLabel = audioButton.querySelector('span');
+  const music = new window.Audio('assets/audio/workbench-loop.wav');
+  music.preload = 'none';
+  music.loop = true;
+  music.volume = .7;
   document.querySelectorAll('.site-header nav a,.brand span,.sound > span,.contact-links > a,.back-top span').forEach(decorateLabel);
   let audio = null;
+  let effectsGain = null;
   let enabled = false;
+  let soundChange = 0;
   let lastHover = 0;
   const sounds = {
     hover: [1050, 665, .057, .125, 'triangle'],
+    click: [860, 430, .076, .19, 'triangle'],
     select: [245, 124, .14, .24, 'triangle'],
-    drawer: [235, 79, .24, .22, 'triangle'],
     close: [190, 93, .14, .2, 'triangle'],
     release: [408, 137, .12, .144, 'sine']
   };
 
   function cue(type) {
-    if (!enabled || !audio || audio.state !== 'running') return;
+    if (!enabled || !effectsGain || audio.state !== 'running') return;
     const [from, to, duration, volume, wave] = sounds[type] || sounds.select;
     const oscillator = audio.createOscillator();
     const envelope = audio.createGain();
@@ -248,29 +285,48 @@
     envelope.gain.setValueAtTime(.0001, start);
     envelope.gain.exponentialRampToValueAtTime(volume, start + .008);
     envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
-    oscillator.connect(envelope).connect(audio.destination);
+    oscillator.connect(envelope).connect(effectsGain);
     oscillator.start(start);
     oscillator.stop(start + duration);
+    oscillator.onended = () => envelope.disconnect();
   }
 
-  audioButton.addEventListener('click', async () => {
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (!Audio) return;
-    enabled = !enabled;
+  function setSound(on) {
+    enabled = on;
     audioButton.setAttribute('aria-pressed', String(enabled));
     prepareLabel(soundLabel).real.textContent = enabled ? 'SOUND ON' : 'SOUND OFF';
     decode(soundLabel);
-    if (!enabled) return;
+    if (effectsGain) effectsGain.gain.value = Number(enabled);
+    if (!enabled) music.pause();
+  }
+
+  async function startEffects() {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return false;
     try {
-      audio ||= new Audio();
+      if (!audio) {
+        audio = new Audio();
+        effectsGain = audio.createGain();
+        effectsGain.connect(audio.destination);
+      }
       await audio.resume();
-      cue('select');
+      return audio.state === 'running';
     } catch {
-      enabled = false;
-      audioButton.setAttribute('aria-pressed', 'false');
-      prepareLabel(soundLabel).real.textContent = 'SOUND OFF';
-      finishDecode(soundLabel);
+      return false;
     }
+  }
+
+  audioButton.addEventListener('click', async () => {
+    const change = ++soundChange;
+    setSound(!enabled);
+    if (!enabled) return;
+    const playback = music.play().then(() => true, () => false);
+    const effects = startEffects().then(ready => {
+      if (ready && change === soundChange) cue('click');
+      return ready;
+    });
+    const [playing, ready] = await Promise.all([playback, effects]);
+    if (change === soundChange && !playing && !ready) setSound(false);
   });
 
   document.addEventListener('pointerover', event => {
@@ -281,11 +337,11 @@
     cue('hover');
   });
   document.addEventListener('click', event => {
-    if (event.target.closest('.sound,.close-work,[data-open-work],.project-dialog') || !event.target.closest('button,a')) return;
-    cue('select');
-  });
+    const control = event.target.closest('button,a');
+    if (control && control !== audioButton && !control.matches('.close-work')) cue('click');
+  }, true);
 
-  window.PortfolioUI = { lenis, scrollTo, navigate, observeEntrance, setupEntrances, cue, decorateLabel, playPanelIntro, finishDecode };
+  window.PortfolioUI = { lenis, reducedMotion, scrollTo, navigate, observeEntrance, setupEntrances, cue, decorateLabel, playPanelIntro, decodeLines, finishDecode };
   document.fonts.ready.then(() => {
     lenis?.resize();
     ScrollTrigger?.refresh();
