@@ -35,6 +35,51 @@
   updateHeader();
   window.addEventListener('scroll', updateHeader, { passive: true });
 
+  function trackCurrentSection() {
+    const links = new Map([...header.querySelectorAll('nav a')].map(link => [link.hash.slice(1), link]));
+    const sections = [...document.querySelector('main').children].reverse();
+    const contact = document.getElementById('contact');
+    const visible = new Set();
+    let current = links.get('home');
+    let contactVisible = false;
+    let observer;
+
+    function update() {
+      const section = contactVisible ? contact : sections.find(item => visible.has(item));
+      if (!section) return;
+      const id = section.id || (section.classList.contains('about-intro') ? 'about' : 'work');
+      const link = links.get(id);
+      if (link === current) return;
+      current.removeAttribute('aria-current');
+      link.setAttribute('aria-current', 'location');
+      current = link;
+    }
+
+    function observeSections() {
+      observer?.disconnect();
+      visible.clear();
+      const marker = Math.round(innerHeight * .55);
+      observer = new IntersectionObserver(entries => {
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting) visible.add(target);
+          else visible.delete(target);
+        }
+        update();
+      }, { rootMargin: `-${marker}px 0px -${Math.max(0, innerHeight - marker - 8)}px` });
+      sections.forEach(section => observer.observe(section));
+    }
+
+    observeSections();
+    window.addEventListener('resize', observeSections, { passive: true });
+
+    new IntersectionObserver(([entry]) => {
+      contactVisible = entry.intersectionRatio >= .8;
+      update();
+    }, { threshold: .8 }).observe(contact);
+  }
+
+  trackCurrentSection();
+
   function scrollTo(target, options = {}) {
     if (lenis) {
       lenis.scrollTo(target, options);
@@ -92,12 +137,14 @@
         decode(node, {
           duration: 1120,
           delay: Number(node.dataset.delay) || 0,
-          highlight: node.classList.contains('hero-title') ? 'window' : undefined,
+          highlight: 'window',
         });
       }
       if (node.dataset.reveal === 'scan') decodeLines(node, { delay: 100 });
     }
-    observeEntrance(units, reveal);
+    const fixedNav = header.querySelector('nav');
+    reveal(fixedNav, false);
+    observeEntrance(units.filter(node => node !== fixedNav), reveal);
     document.addEventListener('focusin', event => {
       const unit = event.target.closest('[data-reveal]');
       if (unit && !unit.classList.contains('is-visible')) unit.classList.add('is-past', 'is-visible');

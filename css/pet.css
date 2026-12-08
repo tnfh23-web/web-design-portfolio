@@ -2,7 +2,7 @@
   position: fixed;
   z-index: 7;
   right: max(14px, calc((100vw - 1920px) / 2 + 22px), env(safe-area-inset-right));
-  bottom: env(safe-area-inset-bottom, 0px);
+  bottom: var(--pet-floor, env(safe-area-inset-bottom, 0px));
   transform: translateX(var(--pet-offset, 0px));
   translate: 0 var(--pet-drag-y, 0px);
 }
@@ -124,7 +124,7 @@
 @keyframes pet-speak { from { opacity: 0; translate: 0 3px; } }
 
 @media (max-width: 760px) {
-  .pet-button { width: 46px; height: 46px; }
+  .pet-button { width: var(--pet-height); height: var(--pet-height); }
   .pet-sprite { scale: .84; }
 }
 
