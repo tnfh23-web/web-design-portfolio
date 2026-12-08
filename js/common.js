@@ -93,6 +93,7 @@
   function navigate(target, hash) {
     if (!target) return;
     if (hash && location.hash !== hash) history.pushState(null, '', hash);
+    lenis?.resize();
     scrollTo(target);
   }
 

@@ -6,7 +6,7 @@ export const projects = [
   {
     id: 'kumu', name: 'Kumu', title: '쿠무', category: 'Branding', type: 'Team Branding',
     contribution: '기여도 : 디자인 40% 퍼블리싱 100%', tech: designTools,
-    lines: ['Connecting Runners, Inspiring Every Step.', 'Turning Everyday Runs into Shared Progress.', 'Where Movement Meets Community.'],
+    lines: ['A Café for Dogs and Their People.', 'A Place to Enjoy a Treat Together.', 'Bringing a Dog-Friendly Brand to the Web.'],
     summary: '반려견과 보호자가 함께 머무는\n애견 동반 카페 웹 프로젝트입니다.',
     links: [web('kumu/'), ['Process', 'https://tnfh23-web.github.io/Kumu_Process/']]
   },

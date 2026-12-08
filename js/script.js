@@ -95,7 +95,7 @@ const detailType = dialog.querySelector('[data-detail-type]');
 const closeButton = dialog.querySelector('.close-work');
 ui.decorateLabel(closeButton.querySelector('.close-label'));
 
-const cards = projects.map(project => {
+const entries = projects.map(project => {
   const button = document.createElement('button');
   button.className = 'work-thumb';
   button.type = 'button';
@@ -112,15 +112,23 @@ const cards = projects.map(project => {
   image.decoding = 'async';
   button.append(image);
   button.addEventListener('click', () => openWork(project, button));
-  return button;
+  return { project, button };
 });
-rail.append(...cards);
+const categories = new Map([['all', entries]]);
+for (const entry of entries) {
+  const category = entry.project.category;
+  if (!categories.has(category)) categories.set(category, []);
+  categories.get(category).push(entry);
+}
+let category = location.hash === '#vibe' ? 'Vibe' : 'all';
+let visibleEntries = categories.get(category);
+rail.replaceChildren(...visibleEntries.map(entry => entry.button));
 ui.setupEntrances();
 
 let trigger;
 let stride = 0;
 let index = -1;
-let shown = -1;
+let shown;
 let workMotion;
 let lastFocus;
 let closing = false;
@@ -131,10 +139,10 @@ let workScroll = 0;
 function showProject(next) {
   for (const line of description.children) ui.finishDecode(line);
   if (next === shown) return;
-  cards[shown]?.classList.remove('work-reveal');
+  shown?.button.classList.remove('work-reveal');
   shown = next;
-  const project = projects[next];
-  cards[next].classList.add('work-reveal');
+  const { project, button } = next;
+  button.classList.add('work-reveal');
   categoryLabel.textContent = project.category;
   titleLabel.textContent = project.name;
   description.replaceChildren(...project.lines.map(line => {
@@ -182,41 +190,44 @@ function revealProject(next, first = false) {
     .to(description, { opacity: 1, duration: .18, ease: 'power1.out' }, copyAt + .07);
 }
 
+function clearCurrent() {
+  const button = visibleEntries[index]?.button;
+  if (!button) return;
+  button.classList.remove('work-current');
+  button.tabIndex = -1;
+  button.removeAttribute('aria-current');
+}
+
 function selectProject(next) {
   if (next === index) return;
-  if (index >= 0) {
-    cards[index].classList.remove('work-current');
-    cards[index].tabIndex = -1;
-    cards[index].removeAttribute('aria-current');
-  }
+  clearCurrent();
   index = next;
-  const project = projects[index];
-  const current = cards[index];
-  current.classList.add('work-current');
-  current.tabIndex = 0;
-  current.setAttribute('aria-current', 'true');
-  for (const button of categoryButtons) {
-    const active = button.dataset.category === project.category;
-    button.toggleAttribute('data-current-category', active);
-    button.setAttribute('aria-pressed', String(active || button.dataset.category === 'all' && index === 0));
-  }
-  work.dataset.project = project.id;
-  if (stage.classList.contains('work-started')) revealProject(next);
-  else showProject(next);
+  const entry = visibleEntries[index];
+  entry.button.classList.add('work-current');
+  entry.button.tabIndex = 0;
+  entry.button.setAttribute('aria-current', 'true');
+  work.dataset.project = entry.project.id;
+  if (stage.classList.contains('work-started')) revealProject(entry);
+  else showProject(entry);
 }
 
 function paintReel(distance) {
   if (!stride || dialog.open) return;
-  const progress = Math.max(0, Math.min(projects.length - 1, distance / stride));
+  const progress = Math.max(0, Math.min(visibleEntries.length - 1, distance / stride));
   rail.style.transform = `translate3d(0,${-progress * stride}px,0)`;
   selectProject(Math.round(progress));
 }
 
+function updateTravel() {
+  work.style.setProperty('--work-travel', (visibleEntries.length - 1) * stride + 'px');
+}
+
 function measure() {
-  const next = cards[1].getBoundingClientRect().top - cards[0].getBoundingClientRect().top;
+  const first = visibleEntries[0].button;
+  const next = first.getBoundingClientRect().height + parseFloat(getComputedStyle(rail).rowGap);
   if (!next || Math.abs(stride - next) < .01 && trigger) return;
   stride = next;
-  work.style.setProperty('--work-travel', (projects.length - 1) * stride + 'px');
+  updateTravel();
   paintReel(trigger ? trigger.scroll() - trigger.start : 0);
   if (trigger) ScrollTrigger.refresh();
 }
@@ -224,7 +235,18 @@ measure();
 trigger = ScrollTrigger.create({
   trigger: work,
   start: 'top top',
-  end: () => '+=' + (projects.length - 1) * stride,
+  end: () => '+=' + (visibleEntries.length - 1) * stride,
+  snap: {
+    snapTo: progress => {
+      const steps = visibleEntries.length - 1;
+      return steps && !ui.reducedMotion.matches ? Math.round(progress * steps) / steps : progress;
+    },
+    directional: false,
+    inertia: false,
+    delay: .14,
+    duration: { min: .18, max: .38 },
+    ease: 'power2.out',
+  },
   onUpdate(self) { paintReel(self.scroll() - self.start); },
   onRefresh(self) { paintReel(self.scroll() - self.start); },
 });
@@ -232,41 +254,84 @@ const reelSize = new ResizeObserver(measure);
 reelSize.observe(stage);
 reelSize.observe(rail);
 ui.observeEntrance([focusFrame], (_, passed) => {
-  if (!passed) revealProject(index, true);
+  if (!passed) revealProject(visibleEntries[index], true);
   stage.classList.add('work-started');
 });
 ui.reducedMotion.addEventListener('change', () => {
-  if (ui.reducedMotion.matches && stage.classList.contains('work-started')) revealProject(index);
+  if (ui.reducedMotion.matches && stage.classList.contains('work-started')) revealProject(visibleEntries[index]);
 });
 
 function goToProject(next, focus = false) {
-  const target = Math.max(0, Math.min(projects.length - 1, next));
+  const target = Math.max(0, Math.min(visibleEntries.length - 1, next));
+  const button = visibleEntries[target].button;
   const y = trigger.start + target * stride;
   ui.scrollTo(y, {
     onComplete: () => {
-      if (focus) cards[target].focus({ preventScroll: true });
+      if (focus && button.isConnected) button.focus({ preventScroll: true });
     }
   });
-  if (focus && !ui.lenis) cards[target].focus({ preventScroll: true });
+  if (focus && !ui.lenis) button.focus({ preventScroll: true });
+}
+
+const countAnimations = new WeakMap();
+function countUp(button, delay = .075) {
+  const number = button.querySelector('sup');
+  const total = categories.get(button.dataset.category).length;
+  countAnimations.get(number)?.kill();
+  if (!gsap || ui.reducedMotion.matches) {
+    number.textContent = `[${total}]`;
+    return;
+  }
+  number.textContent = '[0]';
+  const counter = { value: 0 };
+  countAnimations.set(number, gsap.to(counter, {
+    value: total, duration: .54, delay, ease: 'power2.out', snap: { value: 1 },
+    onUpdate: () => {
+      const value = `[${counter.value}]`;
+      if (number.textContent !== value) number.textContent = value;
+    },
+  }));
+}
+
+function selectCategory(next) {
+  if (category === next) return;
+  // Rewind within the pinned section before shortening it, so the viewport stays on WORK.
+  trigger.getTween(true)?.kill?.();
+  if (trigger.scroll() > trigger.start) ui.scrollTo(trigger.start, { immediate: true, force: true });
+  clearCurrent();
+  index = -1;
+  category = next;
+  visibleEntries = categories.get(next);
+  rail.replaceChildren(...visibleEntries.map(entry => entry.button));
+  updateTravel();
+  paintReel(0);
+  ui.lenis?.resize();
+  ScrollTrigger.refresh();
+  for (const button of categoryButtons) {
+    const active = button.dataset.category === next;
+    button.setAttribute('aria-pressed', String(active));
+    if (active) countUp(button);
+  }
 }
 
 for (const button of categoryButtons) {
-  ui.decorateLabel(button.querySelector('span'));
-  button.addEventListener('click', () => {
-    const next = projects.findIndex(project => project.category === button.dataset.category);
-    goToProject(Math.max(0, next));
-  });
+  const label = button.querySelector('span');
+  const total = categories.get(button.dataset.category).length;
+  button.setAttribute('aria-label', `${label.textContent} ${total}개`);
+  button.querySelector('sup').setAttribute('aria-hidden', 'true');
+  button.setAttribute('aria-pressed', String(button.dataset.category === category));
+  ui.decorateLabel(label);
+  button.addEventListener('click', () => selectCategory(button.dataset.category));
 }
+ui.observeEntrance([work.querySelector('.categories')], (_, passed) => {
+  if (!passed) categoryButtons.forEach((button, order) => countUp(button, .075 + order * .035));
+});
 rail.addEventListener('keydown', event => {
   const amount = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key];
   if (!amount) return;
   event.preventDefault();
   goToProject(index + amount, true);
 });
-
-if (location.hash === '#vibe') {
-  document.fonts.ready.then(() => goToProject(projects.findIndex(project => project.category === 'Vibe')));
-}
 
 function openWork(current, button) {
   if (dialog.open || closing) return;
