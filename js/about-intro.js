@@ -82,7 +82,7 @@ export function setupAboutIntro(gsap) {
     }, 0)
       .to(words[1], { opacity: 0, duration: .20, ease: 'power1.inOut' }, .38)
       .to(layers, { opacity: index => [1, .36, .57][index], duration: .44, ease: 'sine.inOut' }, .36)
-      .to(layers, { opacity: 0, duration: .26, ease: 'sine.inOut' }, 2.45);
+      .to(layers, { opacity: index => [.23, .08, .13][index], duration: .39, ease: 'sine.inOut' }, 2.45);
 
     let start = 0;
     for (const { at, pitch, roll, depth } of camera) {
