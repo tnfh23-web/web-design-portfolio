@@ -78,6 +78,34 @@
   background: var(--ink);
 }
 
+.contact-mascot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 76px;
+  height: 60px;
+}
+
+.contact-mascot::before, .contact-mascot::after {
+  position: absolute;
+  inset-block: 0;
+  width: 9px;
+  border-block: 2px solid currentColor;
+  content: "";
+}
+
+.contact-mascot::before { left: 0; border-left: 2px solid currentColor; }
+.contact-mascot::after { right: 0; border-right: 2px solid currentColor; }
+
+.contact-mascot .pet-screen i {
+  width: 6px;
+  height: 4px;
+  background: none;
+  border: 2px solid var(--ink);
+  border-bottom: 0;
+}
+
 .portfolio-pet.is-walking .pet-sprite { animation: pet-step .27s steps(2, end) infinite alternate; }
 .portfolio-pet.is-walking .pet-feet i { animation: pet-feet .27s steps(2, end) infinite alternate; }
 .portfolio-pet.is-walking .pet-feet i:last-child { animation-direction: alternate-reverse; }
@@ -126,7 +154,10 @@
 @media (max-width: 760px) {
   .pet-button { width: 44px; height: var(--pet-height); grid-template-rows: minmax(0,1fr); }
   .pet-button::before { position: absolute; inset: auto 0 0; height: 44px; content: ""; }
-  .pet-sprite { grid-area: 1 / 1; scale: .64; scale: clamp(.54, calc(100vw / 610px), .84); }
+  .portfolio-pet .pet-sprite { grid-area: 1 / 1; scale: .64; scale: clamp(.54, calc(100vw / 610px), .84); }
+  .contact-mascot { width: 54px; height: 44px; }
+  .contact-mascot::before, .contact-mascot::after { width: 6px; }
+  .contact-mascot .pet-sprite { scale: .77; transform-origin: center; }
   .pet-bubble {
     max-width: clamp(116px, 36vw, 195px);
     padding: 6px 9px 11px;
