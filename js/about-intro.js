@@ -1,5 +1,4 @@
-const topics = ['Web', 'UI/UX', 'Design', 'Layout', 'Motion', 'Publishing', 'Interface', 'Type', 'Branding'];
-const details = ['Observe', 'Refine', 'Grid', 'Detail', 'Intent', 'Clarity', 'Precision'];
+import { createAboutScene } from './about-intro-scene.js';
 
 // The timing is in viewport heights of scroll, with depth relative to the viewport.
 const camera = [
@@ -17,41 +16,57 @@ export function setupAboutIntro(gsap) {
   const hero = document.querySelector('.hero-sec-grid');
   const intro = document.querySelector('.about-intro');
   const view = intro.querySelector('.about-intro-view');
-  const world = intro.querySelector('.about-intro-world');
-  const field = intro.querySelector('.about-intro-words');
+  const canvas = intro.querySelector('.about-intro-canvas');
   const slogan = intro.querySelector('.about-slogan');
   const words = [...slogan.children].map(part => part.firstElementChild);
-  const planes = [9, 6, 7].map((size, planeIndex) => {
-    const plane = document.createElement('div');
-    plane.className = 'about-word-plane';
-    const vocabulary = planeIndex === 2 ? details : topics;
-    for (let row = 0; row < size; row++) {
-      for (let column = 0; column < size; column++) {
-        const label = document.createElement('span');
-        label.textContent = vocabulary[(row * 5 + column * 2 + planeIndex * 3) % vocabulary.length];
-        label.style.left = (column + .24 + row % 3 * .16 + planeIndex * .12) / size * 100 + '%';
-        label.style.top = (row + .20 + column % 4 * .11 + planeIndex * .13) / size * 100 + '%';
-        if ((row * 2 + column + planeIndex) % 5 === 0) label.style.setProperty('--word-angle', '90deg');
-        plane.append(label);
-      }
-    }
-    return plane;
-  });
 
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const scene = createAboutScene(canvas);
+    if (!scene) return;
     intro.classList.add('is-animated');
-    field.append(...planes);
+    const viewState = { rise: 0, depth: 0, pitch: 0, roll: 0 };
+    const layers = [{ opacity: 0 }, { opacity: .075 }, { opacity: 0 }];
+    let frame = 0;
+    let visible = false;
+    let active = true;
+
+    function requestDraw() {
+      if (!visible || frame || !active) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (visible && active) scene.draw(viewState, layers);
+      });
+    }
+
+    function resizeScene() {
+      if (!active) return;
+      scene.resize();
+      requestDraw();
+    }
+
+    const resize = new ResizeObserver(resizeScene);
+    resize.observe(view);
+    document.fonts.ready.then(resizeScene);
+
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      requestDraw();
+    });
+    visibility.observe(view);
+
     const rise = () => view.clientHeight * .12;
     gsap.timeline({
       defaults: { duration: 1, ease: 'none' },
+      onUpdate: requestDraw,
       scrollTrigger: { trigger: intro, start: 'top bottom', end: 'top top', scrub: true, invalidateOnRefresh: true },
     })
       .fromTo(hero, { y: 0 }, { y: () => Math.min(106, hero.clientHeight * .14) }, 0)
-      .fromTo(world, { '--world-rise': rise }, { '--world-rise': 0 }, 0)
+      .fromTo(viewState, { rise }, { rise: 0 }, 0)
       .fromTo(slogan, { y: rise }, { y: 0 }, 0);
 
     const animation = gsap.timeline({
       defaults: { ease: 'none' },
+      onUpdate: requestDraw,
       scrollTrigger: {
         trigger: intro,
         start: 'top top',
@@ -66,23 +81,27 @@ export function setupAboutIntro(gsap) {
       opacity: 0, duration: .445,
     }, 0)
       .to(words[1], { opacity: 0, duration: .20, ease: 'power1.inOut' }, .38)
-      .to(planes, { opacity: index => [1, .36, .57][index], duration: .44, ease: 'sine.inOut' }, .36)
-      .to(planes, { opacity: 0, duration: .26, ease: 'sine.inOut' }, 2.45);
+      .to(layers, { opacity: index => [1, .36, .57][index], duration: .44, ease: 'sine.inOut' }, .36)
+      .to(layers, { opacity: 0, duration: .26, ease: 'sine.inOut' }, 2.45);
 
     let start = 0;
     for (const { at, pitch, roll, depth } of camera) {
-      animation.to(world, {
-        '--world-pitch': pitch,
-        '--world-roll': roll,
-        '--world-depth': () => depth * view.clientHeight,
+      animation.to(viewState, {
+        pitch,
+        roll,
+        depth: () => depth * view.clientHeight,
         duration: at - start,
       }, start);
       start = at;
     }
 
     return () => {
+      active = false;
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      visibility.disconnect();
       intro.classList.remove('is-animated');
-      field.replaceChildren();
+      canvas.width = canvas.height = 1;
     };
   });
 }

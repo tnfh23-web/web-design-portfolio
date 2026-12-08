@@ -39,6 +39,12 @@ function repeatMarquee(field, track, duration, prepareCopy = () => {}) {
 function setupArtworkMarquee() {
   const field = document.querySelector('.artwork');
   const track = field.querySelector('.artwork-track');
+  const hero = field.closest('.hero-sec');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      hero.classList.toggle('hero-offscreen', !entry.isIntersecting);
+    }).observe(hero);
+  }
   repeatMarquee(field, track, 33, copy => {
     for (const item of copy.querySelectorAll('[data-reveal]')) {
       item.removeAttribute('data-reveal');
