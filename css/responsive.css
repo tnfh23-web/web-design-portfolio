@@ -36,7 +36,7 @@
   .record-row>.brackets{font-size:14px}
   .record-row p{font-size:clamp(14px,3.65vw,20px);word-break:keep-all}
   .record-row small{grid-column:2;font-size:11px}
-  .work-sec{--work-height:max(485px,100svh);--reel-center:62%;--work-thumb-width:min(64vw,34svh);--work-focus-height:calc(var(--work-thumb-height) + 24px);--work-focus-width:min(80vw,calc(var(--work-thumb-width) + 36px));--work-bracket-width:10px}
+  .work-sec{--work-height:max(485px,100svh);--reel-center:62%;--work-thumb-width:min(64vw,34svh);--work-card-gap:clamp(24px,4svh,34px);--work-focus-height:calc(var(--work-thumb-height) + 24px);--work-focus-width:min(80vw,calc(var(--work-thumb-width) + 36px));--work-bracket-width:10px}
   .work-sec-grid{padding-top:14px}
   .work-sec .section-title{width:clamp(188px,53vw,318px);--tag-cut:27px}
   .work-view{display:grid;align-content:start;gap:6px;padding-top:clamp(88px,24vw,148px)}

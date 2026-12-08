@@ -133,6 +133,10 @@ function showProject(next) {
 
 function revealProject(next, first = false) {
   workMotion?.kill();
+  if (stage.classList.contains('work-intro')) {
+    stage.classList.remove('work-intro');
+    gsap.set(stage, { '--work-door': 1 });
+  }
   if (!gsap || ui.reducedMotion.matches) {
     showProject(next);
     gsap?.set(stage, { '--work-door': 1 });
@@ -140,19 +144,25 @@ function revealProject(next, first = false) {
     return;
   }
 
-  const openAt = first ? .12 : .16;
-  const copyAt = openAt + (first ? .40 : .28);
+  const openAt = first ? .12 : .20;
+  const copyAt = openAt + (first ? .40 : .13);
   workMotion = gsap.timeline();
   if (first) {
+    stage.classList.add('work-intro');
     gsap.set(stage, { '--work-door': 0 });
     gsap.set([...labels, description], { opacity: 0 });
   } else {
-    workMotion.to(stage, { '--work-door': 0, duration: openAt, ease: 'power2.in' }, 0);
+    workMotion.to(stage, { '--work-door': .94, duration: openAt, ease: 'sine.inOut' }, 0);
     workMotion.to([...labels, description], { opacity: 0, duration: .14, ease: 'power1.out' }, 0);
   }
 
   workMotion.call(() => showProject(next), [], openAt)
-    .to(stage, { '--work-door': 1, duration: first ? .66 : .48, ease: 'power2.out' }, openAt)
+    .to(stage, {
+      '--work-door': 1,
+      duration: first ? .66 : .36,
+      ease: first ? 'power2.out' : 'sine.out',
+      onComplete: () => stage.classList.remove('work-intro'),
+    }, openAt)
     .to(labels, { opacity: 1, duration: .29, ease: 'power2.out' }, copyAt)
     .call(() => ui.decodeLines(description, { duration: first ? 850 : 680 }), [], copyAt + .07)
     .to(description, { opacity: 1, duration: .18, ease: 'power1.out' }, copyAt + .07);

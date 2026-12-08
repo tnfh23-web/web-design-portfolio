@@ -89,7 +89,11 @@
       node.classList.add('is-visible');
       if (passed) return;
       if (node.dataset.reveal === 'title') {
-        decode(node, { duration: 1120, delay: Number(node.dataset.delay) || 0 });
+        decode(node, {
+          duration: 1120,
+          delay: Number(node.dataset.delay) || 0,
+          highlight: node.classList.contains('hero-title') ? 'window' : undefined,
+        });
       }
       if (node.dataset.reveal === 'scan') decodeLines(node, { delay: 100 });
     }
@@ -125,7 +129,6 @@
   const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const glyphInterval = 42;
   const scrambleWidth = 3;
-  const clearDuration = 140;
   const scramblable = /[A-Za-z0-9]/;
 
   function finishDecode(element) {
@@ -133,24 +136,32 @@
     if (!state) return;
     cancelAnimationFrame(state.frame);
     state.frame = 0;
+    if (state.exit) {
+      state.exit.onfinish = null;
+      state.exit.cancel();
+      state.exit = null;
+    }
     element.classList.remove('is-scanning', 'is-scan-pending', 'is-scan-resolving');
   }
 
-  function decode(element, { duration = 1000, delay = 0, highlight = false } = {}) {
+  function decode(element, { duration = 1000, delay = 0, highlight } = {}) {
     if (reducedMotion.matches) return;
     const state = prepareLabel(element);
     finishDecode(element);
     const { real, effect } = state;
     const content = Array.from(real.childNodes, node => node.cloneNode(true));
-    if (highlight) {
-      const ink = document.createElement('span');
-      ink.className = 'scan-ink';
-      ink.append(...content);
-      effect.replaceChildren(ink);
+    const band = highlight === 'line' ? document.createElement('span') : null;
+    if (band) {
+      band.className = 'scan-ink';
+      const mark = document.createElement('span');
+      mark.className = 'scan-mark';
+      mark.append(...content);
+      band.append(mark);
+      effect.replaceChildren(band);
     } else {
       effect.replaceChildren(...content);
     }
-    element.classList.toggle('scan-highlight', highlight);
+    element.classList.toggle('scan-highlight', Boolean(band));
     const walker = document.createTreeWalker(effect, NodeFilter.SHOW_TEXT);
     const runs = [];
     let count = 0;
@@ -163,29 +174,48 @@
     }
     if (!count) return;
 
+    if (highlight === 'window') {
+      for (const run of runs) {
+        run.cells = run.characters.map(() => document.createElement('span'));
+        run.node.replaceWith(...run.cells);
+      }
+    }
+
     const start = performance.now() + delay;
-    const windowWidth = highlight ? count : scrambleWidth;
+    const windowWidth = band ? count : scrambleWidth;
     let lastCycle = -1;
     let lastFixed = -1;
     function paint(fixed, cycle, width = windowWidth) {
-      for (const { node, characters } of runs) {
-        node.data = characters.map(({ value, order }) => {
+      for (const { node, characters, cells } of runs) {
+        const values = characters.map(({ value, order }) => {
           if (order < 0 || order < fixed) return value;
           if (order >= fixed + width) return '\u00a0';
           return glyphs[(order * 11 + cycle * 7) % glyphs.length];
-        }).join('');
+        });
+        if (cells) {
+          cells.forEach((cell, index) => {
+            const { order } = characters[index];
+            cell.textContent = values[index];
+            cell.classList.toggle('scan-window-mark', order >= fixed && order < fixed + width);
+          });
+        } else {
+          node.data = values.join('');
+        }
       }
     }
 
     function update(time) {
       const progress = (time - start) / duration;
       if (progress >= 1) {
-        if (!highlight || time >= start + duration + clearDuration) return finishDecode(element);
-        if (lastFixed !== count) {
-          lastFixed = count;
-          paint(count, 0);
-          element.classList.add('is-scan-resolving');
-        }
+        if (!band) return finishDecode(element);
+        paint(count, 0);
+        state.frame = 0;
+        element.classList.add('is-scan-resolving');
+        state.exit = band.animate([{ translate: '0 0' }, { translate: '-110% 0' }], {
+          duration: 520, easing: 'cubic-bezier(.32,.24,.18,1)', fill: 'forwards',
+        });
+        state.exit.onfinish = () => finishDecode(element);
+        return;
       } else if (progress >= 0) {
         element.classList.remove('is-scan-pending');
         const cycle = Math.floor((time - start) / glyphInterval);
@@ -199,15 +229,15 @@
       state.frame = requestAnimationFrame(update);
     }
 
-    paint(0, 0, delay && !highlight ? 0 : windowWidth);
-    if (highlight && delay) element.classList.add('is-scan-pending');
+    paint(0, 0, delay && !band ? 0 : windowWidth);
+    if (band && delay) element.classList.add('is-scan-pending');
     element.classList.add('is-scanning');
     state.frame = requestAnimationFrame(update);
   }
 
   function decodeLines(container, { duration = 650, delay = 0 } = {}) {
     [...container.children].forEach((line, index) => {
-      decode(line, { duration, delay: delay + index * 100, highlight: true });
+      decode(line, { duration, delay: delay + index * 100, highlight: 'line' });
     });
   }
 

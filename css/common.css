@@ -37,12 +37,12 @@ body{background:var(--paper);color:var(--ink);font:400 16px/1.45 var(--mono)}
 .scan-label:not(.is-scanning)>.scan-overlay{visibility:hidden}
 .scan-label.is-scanning>.scan-original{opacity:0}
 .scan-line,.scan-line>.scan-original{display:block}
-.scan-highlight>.scan-overlay{white-space:normal}
+.scan-highlight>.scan-overlay{overflow:hidden;white-space:normal}
 .scan-highlight.is-scan-pending>.scan-overlay{visibility:hidden}
-.scan-ink{color:var(--paper);background:var(--ink);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.scan-ink{display:inline-block;max-width:100%}
+.scan-mark{color:var(--paper);background:var(--ink);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.scan-window-mark{color:var(--paper);background:linear-gradient(transparent 10%,var(--ink) 10% 86%,transparent 86%)}
 .scan-highlight.is-scan-resolving>.scan-original{opacity:1}
-.scan-highlight.is-scan-resolving>.scan-overlay{animation:scan-clear .14s var(--snap) both}
-@keyframes scan-clear{from{clip-path:inset(0)}to{clip-path:inset(0 0 0 100%)}}
 @media (hover:hover) and (pointer:fine){
   html,.project-dialog{cursor:url('../assets/icons/cursor-default.png') 0 0,auto}
   a,button:not(:disabled){cursor:url('../assets/icons/cursor-action.png') 12 10,pointer}
