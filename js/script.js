@@ -273,24 +273,23 @@ function goToProject(next, focus = false) {
   if (focus && !ui.lenis) button.focus({ preventScroll: true });
 }
 
-const countAnimations = new WeakMap();
-function countUp(button, delay = .075) {
+function countOnEntrance(event) {
+  const button = event.currentTarget;
+  if (event.target !== button || event.animationName !== 'line-in') return;
+  button.removeEventListener('animationstart', countOnEntrance);
+  if (!gsap || ui.reducedMotion.matches) return;
+
   const number = button.querySelector('sup');
   const total = categories.get(button.dataset.category).length;
-  countAnimations.get(number)?.kill();
-  if (!gsap || ui.reducedMotion.matches) {
-    number.textContent = `[${total}]`;
-    return;
-  }
-  number.textContent = '[0]';
   const counter = { value: 0 };
-  countAnimations.set(number, gsap.to(counter, {
-    value: total, duration: .54, delay, ease: 'power2.out', snap: { value: 1 },
+  number.textContent = '[0]';
+  gsap.to(counter, {
+    value: total, duration: 1, ease: 'power1.out', snap: { value: 1 },
     onUpdate: () => {
       const value = `[${counter.value}]`;
       if (number.textContent !== value) number.textContent = value;
     },
-  }));
+  });
 }
 
 function selectCategory(next) {
@@ -310,7 +309,6 @@ function selectCategory(next) {
   for (const button of categoryButtons) {
     const active = button.dataset.category === next;
     button.setAttribute('aria-pressed', String(active));
-    if (active) countUp(button);
   }
 }
 
@@ -318,14 +316,14 @@ for (const button of categoryButtons) {
   const label = button.querySelector('span');
   const total = categories.get(button.dataset.category).length;
   button.setAttribute('aria-label', `${label.textContent} ${total}개`);
-  button.querySelector('sup').setAttribute('aria-hidden', 'true');
+  const number = button.querySelector('sup');
+  number.textContent = `[${total}]`;
+  number.setAttribute('aria-hidden', 'true');
   button.setAttribute('aria-pressed', String(button.dataset.category === category));
   ui.decorateLabel(label);
+  button.addEventListener('animationstart', countOnEntrance);
   button.addEventListener('click', () => selectCategory(button.dataset.category));
 }
-ui.observeEntrance([work.querySelector('.categories')], (_, passed) => {
-  if (!passed) categoryButtons.forEach((button, order) => countUp(button, .075 + order * .035));
-});
 rail.addEventListener('keydown', event => {
   const amount = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key];
   if (!amount) return;
