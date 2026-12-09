@@ -1,4 +1,4 @@
-import { projects } from './projects.js';
+import { posters, projects } from './projects.js';
 import { setupSkills } from './skills.js';
 import { setupAboutIntro } from './about-intro.js';
 import { setupPet } from './pet.js';
@@ -40,6 +40,7 @@ function repeatMarquee(field, track, duration, prepareCopy = () => {}) {
 
 function setupArtworkMarquee() {
   const field = document.querySelector('.artwork');
+  const viewport = field.querySelector('.artwork-viewport');
   const track = field.querySelector('.artwork-track');
   const hero = field.closest('.hero-sec');
   if ('IntersectionObserver' in window) {
@@ -51,7 +52,7 @@ function setupArtworkMarquee() {
     visibility.observe(hero);
     visibility.observe(field);
   }
-  repeatMarquee(field, track, 33, copy => {
+  repeatMarquee(viewport, track, 33, copy => {
     for (const item of copy.querySelectorAll('[data-reveal]')) {
       item.removeAttribute('data-reveal');
       item.removeAttribute('data-delay');
@@ -59,18 +60,23 @@ function setupArtworkMarquee() {
     }
     for (const button of copy.querySelectorAll('button')) button.tabIndex = -1;
   });
-  field.addEventListener('click', event => {
-    const button = event.target.closest('button');
-    if (!button || matchMedia('(hover: hover)').matches) return;
-    const show = !button.classList.contains('is-color');
-    field.querySelector('.is-color')?.classList.remove('is-color');
-    button.classList.toggle('is-color', show);
-    field.classList.toggle('is-paused', show);
+  viewport.addEventListener('click', event => {
+    const button = event.target.closest('[data-poster]');
+    if (!button) return;
+    const id = button.dataset.poster;
+    openDetails(posters[id], button, id);
   });
-  document.addEventListener('pointerdown', event => {
-    if (field.contains(event.target)) return;
-    field.querySelector('.is-color')?.classList.remove('is-color');
-    field.classList.remove('is-paused');
+  viewport.addEventListener('focusin', ({ target: button }) => {
+    if (!button.matches('[data-poster]:focus-visible')) return;
+    const visible = viewport.getBoundingClientRect();
+    const tile = button.getBoundingClientRect();
+    if (tile.left >= visible.left && tile.right <= visible.right) return;
+    const marquee = track.getAnimations().find(animation => animation.animationName === 'marquee');
+    if (!marquee) return;
+    // Focus moves through the original set even while a copy is on screen.
+    const offset = tile.left - track.getBoundingClientRect().left;
+    const distance = Math.max(0, offset - (visible.width - tile.width) / 2);
+    marquee.currentTime = distance / (track.offsetWidth / 2) * marquee.effect.getTiming().duration;
   });
   ui.observeEntrance([field], () => track.classList.add('is-looping'));
 }
@@ -115,7 +121,7 @@ const entries = projects.map(project => {
   details.textContent = '[ 상세 보기 ]';
   details.setAttribute('aria-hidden', 'true');
   button.append(image, details);
-  button.addEventListener('click', () => openWork(project, button));
+  button.addEventListener('click', () => openDetails(project, button));
   return { project, button };
 });
 const categories = new Map([['all', entries]]);
@@ -344,32 +350,40 @@ function centerDetailProject(button) {
   paintReel(window.scrollY - trigger.start);
 }
 
-function openWork(current, button) {
+function openDetails(current, button, posterId) {
   if (dialog.open || closing) return;
   lastFocus = button;
-  centerDetailProject(button);
+  if (!posterId) centerDetailProject(button);
+  dialog.classList.toggle('is-poster', Boolean(posterId));
   detailType.textContent = current.type;
   dialog.querySelector('#project-title').textContent = current.title;
-  dialog.querySelector('[data-detail-summary]').replaceChildren(...current.summary.split('\n').map((text, i) => {
-    const line = document.createElement('span');
-    line.textContent = text;
-    line.style.setProperty('--reveal-delay', `${450 + i * 85}ms`);
-    return line;
+  dialog.querySelector('[data-detail-summary]').replaceChildren(...current.summary.map((text, i) => {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = text;
+    paragraph.style.setProperty('--reveal-delay', `${450 + i * 130}ms`);
+    return paragraph;
   }));
   const contribution = dialog.querySelector('[data-detail-contribution]');
   contribution.textContent = current.contribution || '';
   contribution.parentElement.hidden = !current.contribution;
-  const tools = current.tech.split(' / ').map(name => {
+  const tech = dialog.querySelector('[data-detail-tech]');
+  tech.parentElement.hidden = !current.tech;
+  const tools = (current.tech?.split(' / ') ?? []).map(name => {
     const token = document.createElement('span');
     token.className = 'tech-token';
     token.textContent = name;
     return token;
   });
-  dialog.querySelector('[data-detail-tech]').replaceChildren(...tools.flatMap((token, i) => i ? [' / ', token] : [token]));
+  tech.replaceChildren(...tools.flatMap((token, i) => i ? [' / ', token] : [token]));
   const image = dialog.querySelector('.project-preview img');
-  image.src = 'assets/images/work/' + current.id + '.jpg';
-  image.alt = current.name + ' 프로젝트 화면';
-  dialog.querySelector('.project-actions').replaceChildren(...current.links.map(([label, href], i) => {
+  image.width = posterId ? 480 : 616;
+  image.height = posterId ? 480 : 301;
+  image.src = posterId ? button.querySelector('.art-color').src : 'assets/images/work/' + current.id + '.jpg';
+  image.alt = current.alt ?? current.name + ' 프로젝트 화면';
+  const actions = dialog.querySelector('.project-actions');
+  const links = current.links ?? [];
+  actions.hidden = !links.length;
+  actions.replaceChildren(...links.map(([label, href], i) => {
     const link = document.createElement('a');
     link.href = href;
     link.textContent = label;
@@ -420,8 +434,11 @@ function finishClose() {
   dialog.close();
   document.documentElement.style.overflow = memory;
   ui.lenis?.start();
-  centerDetailProject(lastFocus);
-  lastFocus?.focus({ preventScroll: true });
+  if (lastFocus.hasAttribute('data-open-work')) centerDetailProject(lastFocus);
+  const returnTo = lastFocus.isConnected ? lastFocus : document.querySelector(
+    `.artwork-set:not([aria-hidden]) [data-poster="${lastFocus.dataset.poster}"]`
+  );
+  returnTo?.focus({ preventScroll: true });
 }
 
 function closeWork() {

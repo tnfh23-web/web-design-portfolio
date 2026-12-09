@@ -99,7 +99,6 @@
         </div>
         <h1 class="hero-title display" id="home-title" aria-label="PORTFOLIO." data-reveal="title" data-delay="210">PORTFO<span class="hero-l">L</span>IO<span class="period">.</span></h1>
         <div class="hero-annotation">
-          <span class="graphic-label brackets" data-reveal="doors"><b aria-hidden="true">[</b><span>GRAPHIC WORKS</span><b aria-hidden="true">]</b></span>
           <div class="principles" data-reveal="wipe" data-delay="80">
             <div class="principles-track" aria-label="Observation, Clarity, Precision">
               <span aria-hidden="true">Precision ▸ Observation ▸ Clarity ▸&nbsp;</span>
@@ -107,16 +106,22 @@
           </div>
           <span class="hero-discipline brackets" data-reveal="doors" data-delay="130"><b aria-hidden="true">[</b><span>WEB / UI·UX / PUBLISHING</span><b aria-hidden="true">]</b></span>
         </div>
-        <div class="artwork" aria-label="그래픽 작업 모음" data-qa-allow-clipping>
-          <div class="artwork-track">
-            <ul class="artwork-set">
-              <li data-reveal="image"><button type="button" aria-label="딸기 쿠키 포스터를 컬러로 보기"><img src="assets/images/art/cookie-mono.webp" alt="My Favorite Things — 딸기 쿠키" width="240" height="240" decoding="async"><img class="art-color" src="assets/images/art/cookie.webp" alt="" width="480" height="480" decoding="async"></button></li>
-              <li data-reveal="image" data-delay="55"><button type="button" aria-label="소금빵 포스터를 컬러로 보기"><img src="assets/images/art/bread-mono.webp" alt="Salt Butter Bread" width="240" height="240" decoding="async"><img class="art-color" src="assets/images/art/bread.webp" alt="" width="480" height="480" decoding="async"></button></li>
-              <li data-reveal="image" data-delay="110"><button type="button" aria-label="이중 노출 작업을 컬러로 보기"><img src="assets/images/art/exposure-mono.webp" alt="Double Color Exposure" width="240" height="240" decoding="async"><img class="art-color" src="assets/images/art/exposure.webp" alt="" width="480" height="480" decoding="async"></button></li>
-              <li data-reveal="image" data-delay="165"><button type="button" aria-label="Broken Text를 컬러로 보기"><img src="assets/images/art/broken-mono.webp" alt="Broken Text" width="240" height="240" decoding="async"><img class="art-color" src="assets/images/art/broken.webp" alt="" width="480" height="480" decoding="async"></button></li>
-              <li data-reveal="image" data-delay="220"><button type="button" aria-label="운동화 합성을 컬러로 보기"><img src="assets/images/art/sneaker-mono.webp" alt="운동화 합성" width="240" height="240" decoding="async"><img class="art-color" src="assets/images/art/sneaker.webp" alt="" width="480" height="480" decoding="async"></button></li>
-              <li data-reveal="image" data-delay="275"><button type="button" aria-label="금붕어와 컵 합성을 컬러로 보기"><img src="assets/images/art/goldfish-mono.webp" alt="금붕어와 컵 합성" width="240" height="240" decoding="async"><img class="art-color" src="assets/images/art/goldfish.webp" alt="" width="480" height="480" decoding="async"></button></li>
-            </ul>
+        <div class="artwork" role="group" aria-labelledby="poster-label" aria-describedby="poster-hint" data-qa-allow-clipping>
+          <div class="artwork-caption">
+            <h2 class="graphic-label brackets" id="poster-label" lang="en"><b aria-hidden="true">[</b><span>POSTER DESIGN</span><b aria-hidden="true">]</b></h2>
+            <p id="poster-hint">이미지를 눌러 상세 보기</p>
+          </div>
+          <div class="artwork-viewport">
+            <div class="artwork-track">
+              <ul class="artwork-set">
+                <li data-reveal="image"><button type="button" data-poster="cookie" aria-haspopup="dialog" aria-label="딸기 쿠키 포스터 상세 보기"><img src="assets/images/art/cookie-mono.webp" alt="" width="240" height="240" decoding="async"><img class="art-color" src="assets/images/art/cookie.webp" alt="" width="480" height="480" decoding="async"></button></li>
+                <li data-reveal="image" data-delay="55"><button type="button" data-poster="bread" aria-haspopup="dialog" aria-label="소금빵 포스터 상세 보기"><img src="assets/images/art/bread-mono.webp" alt="" width="240" height="240" decoding="async"><img class="art-color" src="assets/images/art/bread.webp" alt="" width="480" height="480" decoding="async"></button></li>
+                <li data-reveal="image" data-delay="110"><button type="button" data-poster="exposure" aria-haspopup="dialog" aria-label="이중 노출 포스터 상세 보기"><img src="assets/images/art/exposure-mono.webp" alt="" width="240" height="240" decoding="async"><img class="art-color" src="assets/images/art/exposure.webp" alt="" width="480" height="480" decoding="async"></button></li>
+                <li data-reveal="image" data-delay="165"><button type="button" data-poster="broken" aria-haspopup="dialog" aria-label="Broken Text 포스터 상세 보기"><img src="assets/images/art/broken-mono.webp" alt="" width="240" height="240" decoding="async"><img class="art-color" src="assets/images/art/broken.webp" alt="" width="480" height="480" decoding="async"></button></li>
+                <li data-reveal="image" data-delay="220"><button type="button" data-poster="sneaker" aria-haspopup="dialog" aria-label="스니커즈 합성 포스터 상세 보기"><img src="assets/images/art/sneaker-mono.webp" alt="" width="240" height="240" decoding="async"><img class="art-color" src="assets/images/art/sneaker.webp" alt="" width="480" height="480" decoding="async"></button></li>
+                <li data-reveal="image" data-delay="275"><button type="button" data-poster="goldfish" aria-haspopup="dialog" aria-label="금붕어와 컵 포스터 상세 보기"><img src="assets/images/art/goldfish-mono.webp" alt="" width="240" height="240" decoding="async"><img class="art-color" src="assets/images/art/goldfish.webp" alt="" width="480" height="480" decoding="async"></button></li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
@@ -266,7 +271,7 @@
             <p class="brackets project-contribution"><b aria-hidden="true">[</b><span data-detail-contribution></span><b aria-hidden="true">]</b></p>
             <p class="brackets project-tech"><b aria-hidden="true">[</b><span data-detail-tech></span><b aria-hidden="true">]</b></p>
             <h2 id="project-title"></h2>
-            <p class="project-summary" data-detail-summary></p>
+            <div class="project-summary" data-detail-summary></div>
             <div class="project-actions"></div>
           </div>
           <figure class="project-preview frame-open"><i aria-hidden="true"></i><img alt="" width="616" height="301" decoding="async"></figure>
