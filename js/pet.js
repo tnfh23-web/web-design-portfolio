@@ -33,10 +33,17 @@ const dragReplies = [
   '우와, 화면이 다 보여요!',
   '저 지금 배터리 없이 날고 있어요!',
 ];
-const chatPauses = [12000, 16000, 14000, 18000];
-const gravity = 2350;
-const accelerate = 'cubic-bezier(.3333,0,.6667,.3333)';
-const decelerate = 'cubic-bezier(.3333,.6667,.6667,1)';
+const landingReplies = [
+  '착지 성공!',
+  '바닥이 반가울 줄은 몰랐어요.',
+  '삑! 부품은 다 붙어 있어요.',
+];
+const walkSpeed = 14;
+const chatPause = 6700;
+const speechDuration = 4800;
+const speechFade = 250;
+const gravity = 1050;
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 export function setupPet(reducedMotion) {
   const pet = document.querySelector('.portfolio-pet');
@@ -52,10 +59,12 @@ export function setupPet(reducedMotion) {
   let offset = 0;
   let centerOffset = 0;
   let trackWidth = 0;
+  let groundTop = 0;
+  let lift = 0;
   let direction = -1;
   let walk;
   let hop;
-  let landing;
+  let flightFrame = 0;
   let walkTimer;
   let chatTimer;
   let speechTimer;
@@ -73,16 +82,19 @@ export function setupPet(reducedMotion) {
     const rightmostX = innerWidth - right - width;
     trackWidth = Math.max(0, rightmostX - Math.max(14, right));
     centerOffset = (innerWidth - width) / 2 - rightmostX;
+    groundTop = button.getBoundingClientRect().top - lift;
   }
 
   function setOffset(value) {
-    offset = Math.max(-trackWidth, Math.min(0, value));
+    offset = clamp(value, -trackWidth, 0);
     pet.style.setProperty('--pet-offset', offset + 'px');
-    orientBubble(offset);
+    pet.classList.toggle('bubble-right', offset < centerOffset);
   }
 
-  function orientBubble(position) {
-    pet.classList.toggle('bubble-right', position < centerOffset);
+  function setLift(value) {
+    lift = clamp(value, Math.min(0, 8 - groundTop), 0);
+    pet.style.setProperty('--pet-drag-y', lift + 'px');
+    pet.classList.toggle('bubble-below', lift < 0 && groundTop + lift < 110);
   }
 
   function stopWalking() {
@@ -95,9 +107,9 @@ export function setupPet(reducedMotion) {
     pet.classList.remove('is-walking');
   }
 
-  function scheduleChatter(delay = chatPauses[chatLine % chatPauses.length]) {
+  function scheduleChatter(delay = chatPause) {
     clearTimeout(chatTimer);
-    const canChat = () => !document.hidden && !drag && !hop && !landing && !dialog.open && bubble.hidden;
+    const canChat = () => !document.hidden && !drag && !hop && !flightFrame && !dialog.open && bubble.hidden;
     if (!canChat()) return;
     chatTimer = setTimeout(() => {
       if (!canChat()) return;
@@ -113,6 +125,7 @@ export function setupPet(reducedMotion) {
     clearTimeout(speechTimer);
     clearTimeout(typeTimer);
     bubble.hidden = true;
+    bubble.classList.remove('is-fading');
     pet.classList.remove('is-speaking');
   }
 
@@ -122,25 +135,32 @@ export function setupPet(reducedMotion) {
     scheduleWalk();
   }
 
-  function giveReadingTime(characters) {
-    speechTimer = setTimeout(finishSpeech, Math.max(5500, characters * 145));
+  function giveReadingTime(startedAt) {
+    const fade = reducedMotion.matches ? 0 : speechFade;
+    const remaining = speechDuration - (performance.now() - startedAt);
+    speechTimer = setTimeout(() => {
+      bubble.classList.add('is-fading');
+      speechTimer = setTimeout(finishSpeech, fade);
+    }, Math.max(3300, remaining) - fade);
   }
 
-  function say(message, interactive = false) {
-    if (document.hidden || dialog.open || (!interactive && (drag || hop || landing))) return;
+  function say(message, { duringDrag = false } = {}) {
+    if (document.hidden || dialog.open) return;
     stopWalking();
     clearTimeout(chatTimer);
     clearTimeout(speechTimer);
     clearTimeout(typeTimer);
+    bubble.classList.remove('is-fading');
     bubbleWidth.textContent = message;
     transcript.textContent = message;
     const letters = Array.from(message);
+    const startedAt = performance.now();
     const typed = document.createTextNode(reducedMotion.matches ? message : '');
     bubbleText.replaceChildren(typed);
     bubble.hidden = false;
     pet.classList.add('is-speaking');
     if (reducedMotion.matches) {
-      giveReadingTime(letters.length);
+      if (!duringDrag) giveReadingTime(startedAt);
       return;
     }
     let index = 0;
@@ -148,64 +168,85 @@ export function setupPet(reducedMotion) {
       const letter = letters[index++];
       typed.appendData(letter);
       if (index < letters.length) typeTimer = setTimeout(typeNext, /[.!?]/.test(letter) ? 110 : 30);
-      else giveReadingTime(letters.length);
+      else if (!duringDrag) giveReadingTime(startedAt);
     };
     typeNext();
   }
 
   function scheduleWalk(delay = 650) {
     clearTimeout(walkTimer);
-    if (document.hidden || walk || landing || drag || hop || dialog.open || !bubble.hidden ||
+    if (document.hidden || walk || flightFrame || drag || hop || dialog.open || !bubble.hidden || !trackWidth ||
         reducedMotion.matches || pointing || button.matches(':focus-visible')) return;
     walkTimer = setTimeout(startWalking, delay);
   }
 
   function startWalking() {
     const start = offset;
-    if (start > -6) direction = -1;
-    else if (start < -trackWidth + 6) direction = 1;
-    const step = Math.min(206, innerWidth * .28);
-    const end = start + direction * step;
-    // Change the bubble's side at the middle so it stays inside the viewport.
-    setOffset((start - centerOffset) * (end - centerOffset) < 0 ? centerOffset : end);
-    orientBubble((start + offset) / 2);
-    const duration = Math.max(260, Math.abs(offset - start) * 5.5);
+    if (start === 0) direction = -1;
+    else if (start === -trackWidth) direction = 1;
+    setOffset(direction < 0 ? -trackWidth : 0);
+    const duration = Math.abs(offset - start) * 1000 / walkSpeed;
     sprite.style.setProperty('--pet-look', direction * 2 + 'px');
     pet.classList.add('is-walking');
     walk = pet.animate([
       { transform: `translateX(${start}px)` },
       { transform: `translateX(${offset}px)` },
-    ], { duration, easing: 'cubic-bezier(.34,.13,.62,.89)' });
+    ], { duration });
     walk.onfinish = () => {
       walk = undefined;
       pet.classList.remove('is-walking');
-      scheduleWalk(400);
+      scheduleWalk(750);
     };
   }
 
-  function dropFrom(height, onLand) {
-    if (reducedMotion.matches || height < 2) {
-      onLand();
+  function cancelFlight() {
+    cancelAnimationFrame(flightFrame);
+    flightFrame = 0;
+    pet.classList.remove('is-airborne');
+  }
+
+  function land(reply) {
+    cancelFlight();
+    setLift(0);
+    if (reply && !bubble.hidden) say(reply);
+    else finishSpeech();
+  }
+
+  function throwPet(vx, vy, reply) {
+    if (reducedMotion.matches || (lift === 0 && !vx && vy >= 0)) {
+      land(reply);
       return;
     }
-    const fallTime = Math.sqrt(2 * height / gravity);
-    const rebound = Math.min(18, height * .105);
-    const bounceTime = Math.sqrt(2 * rebound / gravity);
-    const total = fallTime + 2 * bounceTime;
-    landing = pet.animate([
-      { translate: `0 ${-height}px`, easing: accelerate },
-      { translate: '0 0px', offset: fallTime / total, easing: decelerate },
-      { translate: `0 ${-rebound}px`, offset: (fallTime + bounceTime) / total, easing: accelerate },
-      { translate: '0 0px' },
-    ], { duration: total * 1000 });
-    landing.onfinish = () => {
-      landing = undefined;
-      onLand();
+    pet.classList.add('is-airborne');
+    let time = performance.now();
+    let bounced = false;
+    const advance = now => {
+      const dt = clamp((now - time) / 1000, 0, .035);
+      time = now;
+      const nextX = offset + vx * dt;
+      setOffset(nextX);
+      vx *= offset === nextX ? Math.exp(-1.2 * dt) : -.32;
+      const nextY = lift + vy * dt + .5 * gravity * dt * dt;
+      setLift(nextY);
+      vy += gravity * dt;
+      if (nextY < lift) vy = Math.max(0, -vy * .2);
+      pet.style.setProperty('--pet-tilt', clamp(vx / 40, -12, 12) + 'deg');
+      if (lift === 0 && vy >= 0) {
+        if (bounced || vy < 240) {
+          land(reply);
+          return;
+        }
+        bounced = true;
+        vx *= .65;
+        vy = -Math.min(190, vy * .26);
+      }
+      flightFrame = requestAnimationFrame(advance);
     };
+    flightFrame = requestAnimationFrame(advance);
   }
 
   button.addEventListener('click', event => {
-    if (dragged && event.detail) return;
+    if (event.detail && (dragged || flightFrame)) return;
     stopWalking();
     clearTimeout(chatTimer);
     hideSpeech();
@@ -244,32 +285,27 @@ export function setupPet(reducedMotion) {
     hop?.cancel();
     hop = undefined;
     dragged = false;
-    const translateY = parseFloat(getComputedStyle(pet).translate.split(' ')[1]) || 0;
-    const top = button.getBoundingClientRect().top - translateY;
-    if (landing) {
-      pet.style.setProperty('--pet-drag-y', translateY + 'px');
-      landing.cancel();
-      landing = undefined;
-    }
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, start: offset, translateY, top };
+    cancelFlight();
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, start: offset, lift, samples: [event] };
     button.setPointerCapture(event.pointerId);
   });
   button.addEventListener('pointermove', event => {
     if (drag?.id === event.pointerId) {
       const delta = event.clientX - drag.x;
-      const lift = event.clientY - drag.y;
-      if (Math.hypot(delta, lift) > 7 && !dragged) {
+      const rise = event.clientY - drag.y;
+      if (Math.hypot(delta, rise) > 7 && !dragged) {
         dragged = true;
-        hideSpeech();
         pet.classList.add('is-held');
-        say(dragReplies[dragLine++ % dragReplies.length], true);
+        say(dragReplies[dragLine % dragReplies.length], { duringDrag: true });
       }
       if (dragged) {
-        const topEdge = Math.min(106, innerHeight * .32);
-        const height = Math.max(topEdge - drag.top, Math.min(-12, drag.translateY + lift));
+        drag.samples = drag.samples.filter(sample => event.timeStamp - sample.timeStamp <= 100);
+        const previous = drag.samples.at(-1);
+        drag.samples.push(event);
         setOffset(drag.start + delta);
-        pet.style.setProperty('--pet-drag-y', height + 'px');
-        pet.style.setProperty('--pet-tilt', delta > 0 ? '8deg' : '-8deg');
+        setLift(Math.min(-8, drag.lift + rise));
+        const movement = previous ? event.clientX - previous.clientX : 0;
+        pet.style.setProperty('--pet-tilt', clamp(movement, -8, 8) + 'deg');
       }
       return;
     }
@@ -280,22 +316,24 @@ export function setupPet(reducedMotion) {
   });
   function release(event) {
     if (drag?.id !== event.pointerId) return;
+    const last = drag.samples.at(-1);
+    const first = drag.samples.find(sample => last.timeStamp - sample.timeStamp <= 85);
+    const dt = Math.max(16, last.timeStamp - first.timeStamp) / 1000;
+    const fresh = dragged && event.type === 'pointerup' && event.timeStamp - last.timeStamp < 90;
     drag = undefined;
-    const height = Math.max(0, -(parseFloat(pet.style.getPropertyValue('--pet-drag-y')) || 0));
-    pet.classList.remove('is-held');
-    pet.style.removeProperty('--pet-drag-y');
-    dropFrom(height, () => {
-      if (dragged && !bubble.hidden) {
-        clearTimeout(speechTimer);
-        if (bubbleText.textContent === transcript.textContent) {
-          giveReadingTime(Array.from(transcript.textContent).length);
-        }
-      }
+    if (!dragged && lift === 0) {
       scheduleChatter();
       scheduleWalk();
-    });
+      return;
+    }
+    pet.classList.remove('is-held');
+    const vx = fresh ? clamp((last.clientX - first.clientX) / dt, -540, 540) : 0;
+    const vy = fresh ? clamp((last.clientY - first.clientY) / dt, -1080, 820) : 0;
+    const reply = dragged ? landingReplies[dragLine++ % landingReplies.length] : '';
+    throwPet(vx, vy, reply);
   }
   button.addEventListener('pointerup', release);
+  button.addEventListener('pointercancel', release);
   button.addEventListener('lostpointercapture', release);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !bubble.hidden) finishSpeech();
@@ -303,6 +341,7 @@ export function setupPet(reducedMotion) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       stopWalking();
+      if (flightFrame) land();
       clearTimeout(chatTimer);
       if (!drag && !bubble.hidden) finishSpeech();
     } else {
@@ -314,12 +353,11 @@ export function setupPet(reducedMotion) {
     stopWalking();
     hop?.cancel();
     hop = undefined;
-    landing?.cancel();
-    landing = undefined;
+    if (flightFrame) land();
     if (reducedMotion.matches && !bubble.hidden && bubbleText.textContent !== transcript.textContent) {
       clearTimeout(typeTimer);
       bubbleText.textContent = transcript.textContent;
-      giveReadingTime(Array.from(transcript.textContent).length);
+      if (!drag) giveReadingTime(performance.now());
     }
     scheduleWalk();
     scheduleChatter();
@@ -328,6 +366,7 @@ export function setupPet(reducedMotion) {
     stopWalking();
     measureTrack();
     setOffset(offset);
+    setLift(lift);
     scheduleWalk();
   });
 

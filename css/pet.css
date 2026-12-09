@@ -111,7 +111,8 @@
 .portfolio-pet.is-walking .pet-feet i:last-child { animation-direction: alternate-reverse; }
 .portfolio-pet.is-speaking .pet-screen i { transform: translateX(var(--pet-look, 0px)) scaleY(.62); }
 .pet-button:active .pet-sprite { translate: 0 1px; }
-.portfolio-pet.is-held .pet-sprite { rotate: var(--pet-tilt, -8deg); }
+.portfolio-pet .pet-sprite { transition: rotate .14s ease-out; }
+.portfolio-pet:is(.is-held, .is-airborne) .pet-sprite { rotate: var(--pet-tilt, 0deg); }
 
 .pet-bubble {
   position: absolute;
@@ -131,15 +132,27 @@
 }
 .pet-bubble-width, .pet-bubble-text { grid-area: 1 / 1; }
 .pet-bubble-width { visibility: hidden; }
+.pet-bubble.is-fading { animation: pet-fade .25s ease both; }
 .portfolio-pet.bubble-right .pet-bubble {
   right: auto;
   left: 3px;
   clip-path: polygon(0 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 5px),28% calc(100% - 5px),21% 100%,21% calc(100% - 5px),0 calc(100% - 5px));
 }
 
+.portfolio-pet.bubble-below .pet-bubble {
+  top: calc(100% + 5px);
+  bottom: auto;
+  padding-block: 14px 9px;
+  clip-path: polygon(0 5px,72% 5px,79% 0,79% 5px,calc(100% - 8px) 5px,100% 13px,100% 100%,0 100%);
+}
+.portfolio-pet.bubble-below.bubble-right .pet-bubble {
+  clip-path: polygon(0 5px,21% 5px,21% 0,28% 5px,calc(100% - 8px) 5px,100% 13px,100% 100%,0 100%);
+}
+
 @keyframes pet-step { to { translate: 0 -2px; } }
 @keyframes pet-feet { to { translate: 2px -2px; } }
 @keyframes pet-speak { from { opacity: 0; translate: 0 3px; } }
+@keyframes pet-fade { to { opacity: 0; } }
 
 @media (max-width: 760px) {
   .pet-button { width: 44px; height: var(--pet-height); grid-template-rows: minmax(0,1fr); }
@@ -154,9 +167,10 @@
     font-size: clamp(10px, 2.65vw, 12px);
     line-height: 1.35;
   }
+  .portfolio-pet.bubble-below .pet-bubble { padding-block: 11px 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pet-screen i { transition: none; }
-  .portfolio-pet.is-walking .pet-sprite, .portfolio-pet.is-walking .pet-feet i, .pet-bubble { animation: none; }
+  .pet-screen i, .portfolio-pet .pet-sprite { transition: none; }
+  .portfolio-pet.is-walking .pet-sprite, .portfolio-pet.is-walking .pet-feet i, .pet-bubble, .pet-bubble.is-fading { animation: none; }
 }
