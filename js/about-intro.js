@@ -71,7 +71,7 @@ export function setupAboutIntro(gsap) {
         trigger: intro,
         start: 'top top',
         end: () => '+=' + (intro.offsetHeight - view.offsetHeight),
-        scrub: .25,
+        scrub: .35,
         invalidateOnRefresh: true,
       },
     });
