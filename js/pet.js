@@ -221,7 +221,8 @@ export function setupPet(reducedMotion) {
     let time = performance.now();
     let bounced = false;
     const advance = now => {
-      const dt = clamp((now - time) / 1000, 0, .035);
+      // Allow late frames to catch up without jumping after a long pause.
+      const dt = clamp((now - time) / 1000, 0, .12);
       time = now;
       const nextX = offset + vx * dt;
       setOffset(nextX);
