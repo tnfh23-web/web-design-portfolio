@@ -25,15 +25,15 @@ const chatter = [
 ];
 const tapReplies = [
   '삑! 놀랐잖아요.',
-  '이번엔 제가 얼마나 높이 뛰는지 봐주세요.',
+  '방금 제가 얼마나 높이 뛰었는지 보셨어요?',
   '눌러도 좋지만 저를 잡아서 옮겨볼 수도 있어요.',
 ];
 const dragReplies = [
   '앗, 발이 바닥에서 떨어졌어요!',
-  '우와, 여기서 보니까 화면이 다 보여요.',
-  '저 지금 배터리 없이 날고 있어요!',
+  '우와, 위에서 보니까 화면이 다 보이더라고요.',
+  '저 방금 배터리 없이 날았어요!',
 ];
-const chatPauses = [1250, 1600, 1150, 1900];
+const chatPauses = [12000, 16000, 14000, 18000];
 const gravity = 2350;
 const accelerate = 'cubic-bezier(.3333,0,.6667,.3333)';
 const decelerate = 'cubic-bezier(.3333,.6667,.6667,1)';
@@ -97,9 +97,10 @@ export function setupPet(reducedMotion) {
 
   function scheduleChatter(delay = chatPauses[chatLine % chatPauses.length]) {
     clearTimeout(chatTimer);
-    if (document.hidden || drag || dialog.open || !bubble.hidden) return;
+    const canChat = () => !document.hidden && !drag && !hop && !landing && !dialog.open && bubble.hidden;
+    if (!canChat()) return;
     chatTimer = setTimeout(() => {
-      if (document.hidden || drag || dialog.open) return;
+      if (!canChat()) return;
       const line = chatter[chatLine++ % chatter.length];
       say(typeof line === 'function' ? line({
         sound: sound.getAttribute('aria-pressed') === 'true',
@@ -108,41 +109,53 @@ export function setupPet(reducedMotion) {
     }, delay);
   }
 
-  function finishSpeech() {
+  function hideSpeech() {
     clearTimeout(speechTimer);
     clearTimeout(typeTimer);
     bubble.hidden = true;
     pet.classList.remove('is-speaking');
-    scheduleChatter();
   }
 
-  function say(message, held = false) {
+  function finishSpeech() {
+    hideSpeech();
+    scheduleChatter();
+    scheduleWalk();
+  }
+
+  function giveReadingTime(characters) {
+    speechTimer = setTimeout(finishSpeech, Math.max(5500, characters * 145));
+  }
+
+  function say(message) {
+    if (document.hidden || dialog.open || drag || hop || landing) return;
+    stopWalking();
     clearTimeout(chatTimer);
     clearTimeout(speechTimer);
     clearTimeout(typeTimer);
     bubbleWidth.textContent = message;
     transcript.textContent = message;
     const letters = Array.from(message);
-    const duration = Math.max(2300, letters.length * 31 + 1850);
     const typed = document.createTextNode(reducedMotion.matches ? message : '');
     bubbleText.replaceChildren(typed);
     bubble.hidden = false;
     pet.classList.add('is-speaking');
-    if (!reducedMotion.matches) {
-      let index = 0;
-      const typeNext = () => {
-        const letter = letters[index++];
-        typed.appendData(letter);
-        if (index < letters.length) typeTimer = setTimeout(typeNext, /[.!?]/.test(letter) ? 110 : 30);
-      };
-      typeNext();
+    if (reducedMotion.matches) {
+      giveReadingTime(letters.length);
+      return;
     }
-    if (!held) speechTimer = setTimeout(finishSpeech, duration);
+    let index = 0;
+    const typeNext = () => {
+      const letter = letters[index++];
+      typed.appendData(letter);
+      if (index < letters.length) typeTimer = setTimeout(typeNext, /[.!?]/.test(letter) ? 110 : 30);
+      else giveReadingTime(letters.length);
+    };
+    typeNext();
   }
 
   function scheduleWalk(delay = 650) {
     clearTimeout(walkTimer);
-    if (document.hidden || walk || landing || drag || hop || dialog.open ||
+    if (document.hidden || walk || landing || drag || hop || dialog.open || !bubble.hidden ||
         reducedMotion.matches || pointing || button.matches(':focus-visible')) return;
     walkTimer = setTimeout(startWalking, delay);
   }
@@ -170,9 +183,9 @@ export function setupPet(reducedMotion) {
     };
   }
 
-  function dropFrom(height) {
+  function dropFrom(height, onLand) {
     if (reducedMotion.matches || height < 2) {
-      scheduleWalk();
+      onLand();
       return;
     }
     const fallTime = Math.sqrt(2 * height / gravity);
@@ -187,15 +200,20 @@ export function setupPet(reducedMotion) {
     ], { duration: total * 1000 });
     landing.onfinish = () => {
       landing = undefined;
-      scheduleWalk();
+      onLand();
     };
   }
 
   button.addEventListener('click', event => {
     if (dragged && event.detail) return;
     stopWalking();
-    say(tapReplies[tapLine++ % tapReplies.length]);
-    if (reducedMotion.matches) return;
+    clearTimeout(chatTimer);
+    hideSpeech();
+    const reply = tapReplies[tapLine++ % tapReplies.length];
+    if (reducedMotion.matches) {
+      say(reply);
+      return;
+    }
     hop?.cancel();
     hop = sprite.animate([
       { translate: '0 0' },
@@ -204,7 +222,7 @@ export function setupPet(reducedMotion) {
     ], { duration: 310, easing: 'ease-in-out' });
     hop.onfinish = () => {
       hop = undefined;
-      scheduleWalk();
+      say(reply);
     };
   });
   button.addEventListener('pointerenter', event => {
@@ -242,8 +260,8 @@ export function setupPet(reducedMotion) {
       const lift = event.clientY - drag.y;
       if (Math.hypot(delta, lift) > 7 && !dragged) {
         dragged = true;
+        hideSpeech();
         pet.classList.add('is-held');
-        say(dragReplies[dragLine++ % dragReplies.length], true);
       }
       if (dragged) {
         const topEdge = Math.min(106, innerHeight * .32);
@@ -251,7 +269,6 @@ export function setupPet(reducedMotion) {
         setOffset(drag.start + delta);
         pet.style.setProperty('--pet-drag-y', height + 'px');
         pet.style.setProperty('--pet-tilt', delta > 0 ? '8deg' : '-8deg');
-        pet.classList.toggle('bubble-below', drag.top + height < 150);
       }
       return;
     }
@@ -264,11 +281,16 @@ export function setupPet(reducedMotion) {
     if (drag?.id !== event.pointerId) return;
     drag = undefined;
     const height = Math.max(0, -(parseFloat(pet.style.getPropertyValue('--pet-drag-y')) || 0));
-    pet.classList.remove('is-held', 'bubble-below');
+    pet.classList.remove('is-held');
     pet.style.removeProperty('--pet-drag-y');
-    dropFrom(height);
-    if (dragged && !bubble.hidden) speechTimer = setTimeout(finishSpeech, 2300);
-    else scheduleChatter();
+    const reply = dragged ? dragReplies[dragLine++ % dragReplies.length] : '';
+    dropFrom(height, () => {
+      if (reply) say(reply);
+      else {
+        scheduleChatter();
+        scheduleWalk();
+      }
+    });
   }
   button.addEventListener('pointerup', release);
   button.addEventListener('lostpointercapture', release);
@@ -282,7 +304,7 @@ export function setupPet(reducedMotion) {
       if (!drag && !bubble.hidden) finishSpeech();
     } else {
       scheduleWalk();
-      scheduleChatter(700);
+      scheduleChatter();
     }
   });
   reducedMotion.addEventListener('change', () => {
@@ -291,11 +313,13 @@ export function setupPet(reducedMotion) {
     hop = undefined;
     landing?.cancel();
     landing = undefined;
-    if (reducedMotion.matches && !bubble.hidden) {
+    if (reducedMotion.matches && !bubble.hidden && bubbleText.textContent !== transcript.textContent) {
       clearTimeout(typeTimer);
       bubbleText.textContent = transcript.textContent;
+      giveReadingTime(Array.from(transcript.textContent).length);
     }
     scheduleWalk();
+    scheduleChatter();
   });
   window.addEventListener('resize', () => {
     stopWalking();
@@ -318,5 +342,5 @@ export function setupPet(reducedMotion) {
   pet.hidden = false;
   measureTrack();
   scheduleWalk(550);
-  scheduleChatter(1050);
+  scheduleChatter(5500);
 }

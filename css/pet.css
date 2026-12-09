@@ -137,16 +137,6 @@
   clip-path: polygon(0 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 5px),28% calc(100% - 5px),21% 100%,21% calc(100% - 5px),0 calc(100% - 5px));
 }
 
-.portfolio-pet.bubble-below .pet-bubble {
-  top: calc(100% + 5px);
-  bottom: auto;
-  padding-block: 14px 9px;
-  clip-path: polygon(0 5px,72% 5px,79% 0,79% 5px,calc(100% - 8px) 5px,100% 13px,100% 100%,0 100%);
-}
-.portfolio-pet.bubble-below.bubble-right .pet-bubble {
-  clip-path: polygon(0 5px,21% 5px,21% 0,28% 5px,calc(100% - 8px) 5px,100% 13px,100% 100%,0 100%);
-}
-
 @keyframes pet-step { to { translate: 0 -2px; } }
 @keyframes pet-feet { to { translate: 2px -2px; } }
 @keyframes pet-speak { from { opacity: 0; translate: 0 3px; } }
@@ -164,7 +154,6 @@
     font-size: clamp(10px, 2.65vw, 12px);
     line-height: 1.35;
   }
-  .portfolio-pet.bubble-below .pet-bubble { padding-block: 11px 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
