@@ -2,6 +2,7 @@ import { projects } from './projects.js';
 import { setupSkills } from './skills.js';
 import { setupAboutIntro } from './about-intro.js';
 import { setupPet } from './pet.js';
+import { setupOpening } from './opening.js';
 
 const ui = window.PortfolioUI;
 const { gsap } = window;
@@ -76,7 +77,6 @@ function setupArtworkMarquee() {
 repeatMarquee(document.querySelector('.principles'), document.querySelector('.principles-track'), 19);
 setupArtworkMarquee();
 setupAboutIntro(gsap);
-setupPet(ui.reducedMotion);
 setupSkills(ui);
 
 const work = document.querySelector('.work-sec');
@@ -123,7 +123,6 @@ for (const entry of entries) {
 let category = location.hash === '#vibe' ? 'Vibe' : 'all';
 let visibleEntries = categories.get(category);
 rail.replaceChildren(...visibleEntries.map(entry => entry.button));
-ui.setupEntrances();
 
 let trigger;
 let stride = 0;
@@ -438,3 +437,5 @@ panel.addEventListener('transitionend', event => {
   if (closing) finishClose();
   else finishOpen();
 });
+
+setupOpening(ui, () => setupPet(ui.reducedMotion));

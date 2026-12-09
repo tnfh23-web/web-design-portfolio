@@ -32,6 +32,34 @@
   <script type="module" src="js/script.js"></script>
 </head>
 <body>
+  <dialog class="opening" aria-label="포트폴리오 오프닝">
+    <div class="opening-shutter" aria-hidden="true"></div>
+    <div class="opening-console">
+      <div class="opening-avatar" aria-hidden="true">
+        <span class="pet-sprite">
+          <span class="pet-head"><span class="pet-screen"><i></i><i></i></span></span>
+          <span class="pet-feet"><i></i><i></i></span>
+        </span>
+      </div>
+      <div class="opening-readout">
+        <div class="opening-blocks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <p role="status" lang="en" tabindex="-1" autofocus>loading...</p>
+      </div>
+    </div>
+    <form method="dialog" class="opening-action">
+      <button class="opening-start brackets" type="submit" aria-label="START — 오프닝 건너뛰기"><b aria-hidden="true">[</b><span>START</span><b aria-hidden="true">]</b></button>
+    </form>
+  </dialog>
+  <script>
+    (() => {
+      const opening = document.querySelector('.opening');
+      const navigation = performance.getEntriesByType('navigation')[0];
+      if (!opening.showModal || matchMedia('(prefers-reduced-motion: reduce)').matches || navigation?.type === 'back_forward') return;
+      opening.showModal();
+      const fallback = setTimeout(() => opening.close(), 4200);
+      opening.addEventListener('close', () => clearTimeout(fallback), { once: true });
+    })();
+  </script>
   <a class="skip" href="#about">본문으로 건너뛰기</a>
   <header class="site-header">
     <a class="clip-button brand" href="#home" aria-label="Portfolio 홈" data-reveal="wipe" data-delay="0">
