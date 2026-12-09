@@ -50,7 +50,7 @@
       </div>
     </div>
     <form method="dialog" class="opening-action">
-      <button class="opening-start brackets" type="submit" aria-label="START — 오프닝 건너뛰기"><b aria-hidden="true">[</b><span>START</span><b aria-hidden="true">]</b></button>
+      <button class="opening-start brackets" type="submit" aria-label="START — 오프닝 건너뛰기" aria-keyshortcuts="Enter"><b aria-hidden="true">[</b><span>START</span><b aria-hidden="true">]</b></button>
     </form>
   </dialog>
   <script>
@@ -58,9 +58,19 @@
       const opening = document.querySelector('.opening');
       const navigation = performance.getEntriesByType('navigation')[0];
       if (!opening.showModal || matchMedia('(prefers-reduced-motion: reduce)').matches || navigation?.type === 'back_forward') return;
+      const start = opening.querySelector('.opening-start');
+      const skipOnEnter = event => {
+        if (!opening.open || event.key !== 'Enter' || event.isComposing || event.defaultPrevented) return;
+        event.preventDefault();
+        if (!event.repeat) start.click();
+      };
       opening.showModal();
+      document.addEventListener('keydown', skipOnEnter);
       const fallback = setTimeout(() => opening.close(), 7800);
-      opening.addEventListener('close', () => clearTimeout(fallback), { once: true });
+      opening.addEventListener('close', () => {
+        document.removeEventListener('keydown', skipOnEnter);
+        clearTimeout(fallback);
+      }, { once: true });
     })();
   </script>
   <a class="skip" href="#about">본문으로 건너뛰기</a>
