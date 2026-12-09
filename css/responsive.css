@@ -72,7 +72,9 @@
   .work-reel{clip-path:inset(clamp(169px,44vw,250px) 0 0)}
   .work-focus i{border-width:3px}
   .work-labels{top:auto;bottom:calc(max(0px,var(--work-height) - 100svh) + var(--pet-floor) + var(--pet-height) + 5px);translate:-50% 0;width:100%;font-size:13px;min-height:18px;padding:5px 0}
-  .work-labels span:last-child{max-width:none}
+  .work-labels{display:grid}
+  .work-label-text [data-project-name]{max-width:none}
+  .work-details{position:static;justify-self:end;min-height:44px}
   .project-panel{--panel-cut:34px;right:var(--edge);width:calc(100% - 2 * var(--edge));height:auto;max-height:calc(100dvh - 28px)}
   .project-panel-scroll{padding:18px;max-height:calc(100dvh - 28px);min-height:0}
   .project-panel-head{align-items:center;gap:8px}
