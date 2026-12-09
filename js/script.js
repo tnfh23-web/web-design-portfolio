@@ -87,8 +87,7 @@ const categoryButtons = [...work.querySelectorAll('[data-category]')];
 const categoryLabel = work.querySelector('[data-project-category]');
 const titleLabel = work.querySelector('[data-project-name]');
 const description = work.querySelector('.work-copy');
-const detailButton = work.querySelector('.work-details');
-const labels = [categoryLabel, titleLabel, detailButton];
+const labels = [categoryLabel, titleLabel];
 const dialog = document.querySelector('.project-dialog');
 const panel = dialog.querySelector('.project-panel');
 const panelContent = dialog.querySelector('.project-panel-scroll');
@@ -111,7 +110,11 @@ const entries = projects.map(project => {
   image.src = 'assets/images/work/' + project.id + '.jpg';
   image.alt = '';
   image.decoding = 'async';
-  button.append(image);
+  const details = document.createElement('span');
+  details.className = 'work-details';
+  details.textContent = '[ 상세 보기 ]';
+  details.setAttribute('aria-hidden', 'true');
+  button.append(image, details);
   button.addEventListener('click', () => openWork(project, button));
   return { project, button };
 });
@@ -130,7 +133,7 @@ let stride = 0;
 let index = -1;
 let shown;
 let workMotion;
-let detailOrigin;
+let lastFocus;
 let closing = false;
 let panelTimer;
 let memory = '';
@@ -255,7 +258,6 @@ reelSize.observe(rail);
 ui.observeEntrance([focusFrame], (_, passed) => {
   if (!passed) revealProject(visibleEntries[index], true);
   stage.classList.add('work-started');
-  detailButton.hidden = false;
 });
 ui.reducedMotion.addEventListener('change', () => {
   if (ui.reducedMotion.matches && stage.classList.contains('work-started')) revealProject(visibleEntries[index]);
@@ -342,9 +344,9 @@ function centerDetailProject(button) {
   paintReel(window.scrollY - trigger.start);
 }
 
-function openWork(current, button, opener = button) {
+function openWork(current, button) {
   if (dialog.open || closing) return;
-  detailOrigin = { button, opener };
+  lastFocus = button;
   centerDetailProject(button);
   detailType.textContent = current.type;
   dialog.querySelector('#project-title').textContent = current.title;
@@ -418,8 +420,8 @@ function finishClose() {
   dialog.close();
   document.documentElement.style.overflow = memory;
   ui.lenis?.start();
-  centerDetailProject(detailOrigin.button);
-  detailOrigin.opener.focus({ preventScroll: true });
+  centerDetailProject(lastFocus);
+  lastFocus?.focus({ preventScroll: true });
 }
 
 function closeWork() {
@@ -431,9 +433,6 @@ function closeWork() {
   waitForPanel(finishClose);
 }
 
-detailButton.addEventListener('click', () => {
-  if (shown) openWork(shown.project, shown.button, detailButton);
-});
 closeButton.addEventListener('click', closeWork);
 dialog.addEventListener('click', event => { if (!panel.contains(event.target)) closeWork(); });
 dialog.addEventListener('cancel', event => { event.preventDefault(); closeWork(); });
