@@ -30,8 +30,8 @@ const tapReplies = [
 ];
 const dragReplies = [
   '앗, 발이 바닥에서 떨어졌어요!',
-  '우와, 위에서 보니까 화면이 다 보이더라고요.',
-  '저 방금 배터리 없이 날았어요!',
+  '우와, 화면이 다 보여요!',
+  '저 지금 배터리 없이 날고 있어요!',
 ];
 const chatPauses = [12000, 16000, 14000, 18000];
 const gravity = 2350;
@@ -126,8 +126,8 @@ export function setupPet(reducedMotion) {
     speechTimer = setTimeout(finishSpeech, Math.max(5500, characters * 145));
   }
 
-  function say(message) {
-    if (document.hidden || dialog.open || drag || hop || landing) return;
+  function say(message, interactive = false) {
+    if (document.hidden || dialog.open || (!interactive && (drag || hop || landing))) return;
     stopWalking();
     clearTimeout(chatTimer);
     clearTimeout(speechTimer);
@@ -169,7 +169,7 @@ export function setupPet(reducedMotion) {
     // Change the bubble's side at the middle so it stays inside the viewport.
     setOffset((start - centerOffset) * (end - centerOffset) < 0 ? centerOffset : end);
     orientBubble((start + offset) / 2);
-    const duration = Math.max(420, Math.abs(offset - start) * 10);
+    const duration = Math.max(260, Math.abs(offset - start) * 5.5);
     sprite.style.setProperty('--pet-look', direction * 2 + 'px');
     pet.classList.add('is-walking');
     walk = pet.animate([
@@ -179,7 +179,7 @@ export function setupPet(reducedMotion) {
     walk.onfinish = () => {
       walk = undefined;
       pet.classList.remove('is-walking');
-      scheduleWalk(800);
+      scheduleWalk(400);
     };
   }
 
@@ -262,6 +262,7 @@ export function setupPet(reducedMotion) {
         dragged = true;
         hideSpeech();
         pet.classList.add('is-held');
+        say(dragReplies[dragLine++ % dragReplies.length], true);
       }
       if (dragged) {
         const topEdge = Math.min(106, innerHeight * .32);
@@ -283,13 +284,15 @@ export function setupPet(reducedMotion) {
     const height = Math.max(0, -(parseFloat(pet.style.getPropertyValue('--pet-drag-y')) || 0));
     pet.classList.remove('is-held');
     pet.style.removeProperty('--pet-drag-y');
-    const reply = dragged ? dragReplies[dragLine++ % dragReplies.length] : '';
     dropFrom(height, () => {
-      if (reply) say(reply);
-      else {
-        scheduleChatter();
-        scheduleWalk();
+      if (dragged && !bubble.hidden) {
+        clearTimeout(speechTimer);
+        if (bubbleText.textContent === transcript.textContent) {
+          giveReadingTime(Array.from(transcript.textContent).length);
+        }
       }
+      scheduleChatter();
+      scheduleWalk();
     });
   }
   button.addEventListener('pointerup', release);
