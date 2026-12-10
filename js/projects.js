@@ -8,8 +8,7 @@ export const projects = [
     contribution: '기여도 : 디자인 40% 퍼블리싱 100%', tech: designTools,
     lines: ['A Café for Dogs and Their People.', 'A Place to Enjoy a Treat Together.', 'Bringing a Dog-Friendly Brand to the Web.'],
     summary: [
-      '반려견과 보호자를 위한 카페 쿠무의 브랜드 웹사이트입니다.',
-      '시즌 배너 제작에 참여하고 반응형 퍼블리싱을 맡았습니다.',
+      '반려견과 보호자가 함께 머무는 카페의 분위기를 전하기 위해, 따뜻한 색감과 계절별 디저트 메뉴를 중심으로 구성한 쿠무의 브랜드 웹사이트입니다.',
     ],
     links: [web('kumu/'), ['Process', 'https://tnfh23-web.github.io/Kumu_Process/']]
   },
@@ -18,8 +17,7 @@ export const projects = [
     contribution: '기여도 : 33%', tech: designTools,
     lines: ['Making Daily Food Choices Easier.', 'Turning Spending Into Eating Insights.', 'Where Small Habits Become Progress.'],
     summary: [
-      '카드 결제 내역으로 평소 식습관을 돌아보는 앱입니다.',
-      '식비 소비 내역을 쉽게 찾을 수 있도록 화면을 설계했습니다.',
+      '식사 기록에 대한 부담을 줄이고 평소 식습관을 돌아볼 수 있도록, 카드 결제 내역의 식비 소비를 보기 쉽게 정리한 식습관 관리 앱입니다.',
     ],
     links: [['Process', 'https://r00neyj.github.io/Eatgo_Process/']]
   },
@@ -27,8 +25,7 @@ export const projects = [
     id: 'modoo', name: 'MODOO', title: 'MODOO', category: 'Redesign', type: 'Personal Redesign',
     tech: 'Figma / React', lines: ['Reimagining a Digital Agency Website.', 'Giving Every Service a Clearer Place.', 'Built With Reusable React Components.'],
     summary: [
-      '웹에이전시 MODOO의 서비스가 잘 보이도록 재구성했습니다.',
-      '반복되는 화면 구성을 재사용할 수 있는 React 컴포넌트로 나눴습니다.',
+      '웹에이전시의 서비스와 작업 사례를 쉽게 살펴볼 수 있도록 정보 구조를 정리하고, 반복되는 화면을 컴포넌트로 구현한 MODOO 리디자인입니다.',
     ],
     links: [web('react-modoo/')]
   },
@@ -36,8 +33,7 @@ export const projects = [
     id: 'starscape', name: 'Starscape', title: '스타스케이프', category: 'Redesign', type: 'Personal Redesign',
     tech: publishingTools, lines: ['A First Look at a Private Escape.', 'Find the Rooms and Spaces at a Glance.', 'A Calm Introduction to the Stay.'],
     summary: [
-      '풀빌라의 풍경과 객실 정보를 담은 웹사이트 리디자인입니다.',
-      '시즌 콘텐츠 추가에 대비해 그리드와 색상 기준을 정리했습니다.',
+      '풀빌라의 풍경과 객실 정보를 한눈에 살펴볼 수 있도록 사진과 정보를 배치하고, 시즌 콘텐츠 확장을 고려해 그리드를 정리한 리디자인입니다.',
     ],
     links: [web('star_251008/')]
   },
@@ -45,8 +41,7 @@ export const projects = [
     id: 'kuhnil', name: 'Kuhnil', title: '건일제약', category: 'Redesign', type: 'Personal Redesign',
     tech: publishingTools, lines: ['Making Pharmaceutical Information Clear.', 'Giving Core Content a Readable Structure.', 'Design That Supports Trust and Clarity.'],
     summary: [
-      '건일제약의 기업 소개와 제품 정보를 정리한 리디자인입니다.',
-      '제목의 크기와 여백을 조절해 정보의 중요도를 드러냈습니다.',
+      '건일제약의 전문성을 전하기 위해 기업과 제품 정보를 정리하고, 제목의 크기와 여백으로 정보의 우선순위가 드러나게 구성한 리디자인입니다.',
     ],
     links: [web('KUHNIL/')]
   },
@@ -54,8 +49,7 @@ export const projects = [
     id: 'mof', name: 'MOF', title: '해양수산부', category: 'Clone Coding', type: 'Personal Clone Coding',
     tech: 'HTML / CSS / JavaScript', lines: ['Rebuilding a Government Web Portal.', 'Organizing Updates and Public Services.', 'A Study in Publishing Dense Content.'],
     summary: [
-      '해양수산부의 주요 메뉴와 정책 소식 화면을 재현했습니다.',
-      '정책 배너와 사진 뉴스가 나란히 보이도록 배치했습니다.',
+      '해양수산부의 정책 소식과 사진 뉴스를 빠르게 훑어볼 수 있는 구조를 익히기 위해, 주요 메뉴와 콘텐츠 배치를 재현한 클론코딩 프로젝트입니다.',
     ],
     links: [web('mof-clone/')]
   },
@@ -63,8 +57,7 @@ export const projects = [
     id: 'mcst', name: 'MCST', title: '문화체육관광부', category: 'Clone Coding', type: 'Personal Clone Coding',
     tech: 'HTML / CSS / JavaScript', lines: ['Recreating a Public Culture Portal.', 'Making Programs and News Easy to Find.', 'A Study in Clear Web Navigation.'],
     summary: [
-      '문화체육관광부의 메인 화면과 분야별 탐색 구조를 재현했습니다.',
-      '홍보 배너에서 알림·소식으로 이어지는 화면을 구현했습니다.',
+      '문화체육관광부의 분야별 콘텐츠가 사용자에게 전달되는 방식을 살펴보기 위해, 홍보 배너와 알림·소식의 흐름을 재현한 클론코딩 프로젝트입니다.',
     ],
     links: [web('mcst-clone/')]
   },
@@ -72,8 +65,7 @@ export const projects = [
     id: 'reflow', name: 'Reflow', title: '리플로우', category: 'Vibe', type: 'Personal Vibe Coding',
     tech: 'React / JavaScript / Cloudflare / Supabase', lines: ['A Library for Visual References.', 'Save Sites, Images, Sections and Notes.', 'Keep Each Project’s Research Together.'],
     summary: [
-      '웹사이트와 이미지를 메모와 함께 저장하는 레퍼런스 도구입니다.',
-      '자료를 프로젝트별로 모으고 태그와 검색으로 다시 찾을 수 있습니다.',
+      '저장한 디자인 자료를 다시 찾기 쉽도록 웹사이트와 이미지를 메모와 함께 남기고, 프로젝트와 태그로 정리할 수 있게 만든 레퍼런스 관리 도구입니다.',
     ],
     links: [['Web', 'https://reflow.tnfh23.workers.dev/']]
   },
@@ -81,8 +73,7 @@ export const projects = [
     id: 'afterimage', name: 'Afterimage', title: '잔상', category: 'Vibe', type: 'Personal Vibe Coding',
     tech: 'React / Three.js', lines: ['Walk Through a Three-Dimensional Show.', 'Explore Ten Rooms and an Upstairs Cinema.', 'Find Your Own Route Through the Work.'],
     summary: [
-      '10개의 전시실과 2층 상영관을 둘러볼 수 있는 3D 전시입니다.',
-      '직접 걸으며 작품을 발견하고 감상 순서를 정할 수 있습니다.',
+      '작품을 찾아 전시실을 거니는 경험을 웹에 옮기기 위해, 10개의 전시실과 2층 상영관을 자유롭게 둘러보도록 구성한 3D 전시 프로젝트입니다.',
     ],
     links: [web('afterimage/'), ['Process', 'https://tnfh23-web.github.io/afterimage/#about']]
   }
