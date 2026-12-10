@@ -39,7 +39,7 @@ const landingReplies = [
   '삑! 부품은 다 붙어 있어요.',
 ];
 const walkSpeed = 14;
-const chatPause = 6700;
+const chatPause = 5700;
 const speechDuration = 4800;
 const speechFade = 250;
 const gravity = 1050;

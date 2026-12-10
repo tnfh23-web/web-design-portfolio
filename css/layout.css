@@ -61,7 +61,7 @@
   .artwork-set[aria-hidden]{display:none}
 }
 
-.about-intro{--intro-height:100svh;--intro-distance:85svh;position:relative}
+.about-intro{--intro-height:100svh;--intro-distance:131svh;position:relative}
 .about-intro.is-animated{height:calc(var(--intro-height) + var(--intro-distance))}
 .about-intro-view{position:relative;overflow:clip;height:clamp(230px,44svh,410px)}
 .about-intro.is-animated .about-intro-view{position:sticky;top:0;height:var(--intro-height)}
@@ -172,7 +172,7 @@
 .tech-token{white-space:nowrap}
 .project-panel-copy h2{font:700 calc(46 * var(--u))/1.08 var(--sans);margin-bottom:calc(22 * var(--u))}
 .project-summary{font:400 clamp(14px,calc(18 * var(--u)),18px)/1.6 var(--sans);word-break:keep-all;overflow-wrap:anywhere}
-.project-summary p+p{margin-top:.7em}
+.project-dialog.is-poster .project-summary p+p{margin-top:.7em}
 .project-actions{display:flex;flex-wrap:wrap;gap:calc(20 * var(--u));margin-top:calc(28 * var(--u))}
 .project-preview{--frame-line:#686862}
 .project-preview img{width:100%;aspect-ratio:616/301;height:auto;object-fit:cover}
@@ -235,5 +235,6 @@
 .back-top:is(:hover,:focus-visible) svg path:last-child{transform:translateY(-4px)}
 .contact-info{display:grid;justify-items:end;gap:calc(5 * var(--u));font-size:calc(18 * var(--u))}
 .contact-info b{display:grid;place-items:center;flex:none;width:1.2em;height:1.2em;font-size:.76em;line-height:1;background:var(--ink);color:var(--white)}
+.contact-info a[href^="tel:"] b>span{translate:.1em .08em}
 .contact-links{display:flex;align-items:end;gap:calc(12 * var(--u));margin-top:calc(10 * var(--u))}
 .contact-links p{font-size:calc(14 * var(--u));line-height:1.27;margin-right:calc(5 * var(--u))}
