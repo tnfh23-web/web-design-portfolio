@@ -29,13 +29,13 @@
 .hero-title .period,.contact-title .period{font-size:.72em}
 .hero-title .period{margin-left:-.165em;font-size:.75em}
 .hero-annotation{position:absolute;inset:49.5% var(--edge) auto;display:grid;grid-template-columns:1fr calc(700 * var(--u)) 1fr;align-items:center;min-height:min(calc(204 * var(--u)),19svh)}
+.graphic-label{--door-mask:inset(50% -6px);grid-column:1;justify-self:start;font-size:calc(18 * var(--u));writing-mode:vertical-rl;transform:rotate(180deg)}
 .hero-discipline{grid-column:3;justify-self:end;font-size:calc(27 * var(--u));letter-spacing:-.014em}
 .principles{grid-column:2;height:calc(64 * var(--u));border-radius:100px;overflow:hidden;color:var(--white);background:var(--ink);display:flex;align-items:center;font-size:calc(32 * var(--u));white-space:nowrap;min-width:0}
 .principles-track{display:flex;width:max-content;flex:none}
 .principles-track:has(.marquee-group){animation:marquee var(--marquee-cycle) linear infinite reverse}
 .artwork{--art-caption-height:clamp(26px,3.2vw,46px);position:absolute;inset:calc(72.22% - var(--art-caption-height)) 0 auto}
-.artwork-caption{min-height:var(--art-caption-height);padding:0 var(--edge) 7px;display:flex;align-items:end;justify-content:space-between;gap:8px}
-.graphic-label{font-size:clamp(11px,calc(17 * var(--u)),17px);font-weight:700;white-space:nowrap}
+.artwork-caption{min-height:var(--art-caption-height);padding:0 var(--edge) 7px;display:flex;align-items:end;justify-content:flex-end}
 .artwork-caption p{font:400 clamp(11px,calc(15 * var(--u)),15px)/1.35 var(--sans);color:var(--muted);text-align:right;word-break:keep-all}
 .artwork-viewport{overflow:clip}
 .artwork-track,.marquee-group,.artwork-set{display:flex;flex:none;width:max-content}
