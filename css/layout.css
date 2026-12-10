@@ -159,10 +159,10 @@
   background:var(--paper);clip-path:polygon(0 0,calc(100% - var(--panel-cut)) 0,100% calc(var(--panel-cut) * var(--cut-k)),100% 100%,0 100%)
 }
 .project-dialog.is-open .project-panel{transform:translate(0,-50%);transition:transform .88s cubic-bezier(.19,.57,.3,1)}
-.project-panel-scroll{max-height:var(--panel-max-height);overflow:auto;padding:calc(35 * var(--u)) calc(24 * var(--u)) calc(36 * var(--u));overscroll-behavior:contain}
+.project-panel-scroll{max-height:var(--panel-max-height);overflow:auto;scrollbar-gutter:stable;padding:calc(35 * var(--u)) calc(24 * var(--u)) calc(36 * var(--u));overscroll-behavior:contain}
 .project-panel-head{position:sticky;top:12px;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;background:var(--paper);box-shadow:0 -12px var(--paper)}
 .project-panel-head strong{display:flex;align-items:center;gap:.56em;font-size:calc(20 * var(--u));min-height:calc(32 * var(--u));font-weight:700}
-.close-work{margin-right:calc(20 * var(--u));flex:none}
+.close-work{flex:none}
 .pixel-cross{display:block;width:.88em;aspect-ratio:1;background:currentColor;clip-path:polygon(0 0,20% 0,20% 20%,40% 20%,40% 40%,60% 40%,60% 20%,80% 20%,80% 0,100% 0,100% 20%,80% 20%,80% 40%,60% 40%,60% 60%,80% 60%,80% 80%,100% 80%,100% 100%,80% 100%,80% 80%,60% 80%,60% 60%,40% 60%,40% 80%,20% 80%,20% 100%,0 100%,0 80%,20% 80%,20% 60%,40% 60%,40% 40%,20% 40%,20% 20%,0 20%)}
 .project-panel-body{display:grid;grid-template-columns:minmax(0,1fr) 50%;gap:calc(40 * var(--u));align-items:start;padding-top:calc(30 * var(--u))}
 .project-panel-copy{min-width:0;container-type:inline-size}
@@ -175,10 +175,10 @@
 .project-dialog:not(.is-poster) .project-summary{max-inline-size:calc(542 * var(--u));text-wrap:balance}
 .project-dialog.is-poster .project-summary p+p{margin-top:.7em}
 .project-actions{display:flex;flex-wrap:wrap;gap:calc(20 * var(--u));margin-top:calc(28 * var(--u))}
-.project-preview{--frame-line:#686862}
+.project-preview{--frame-line:#686862;inline-size:100%;justify-self:end}
 .project-preview img{width:100%;aspect-ratio:616/301;height:auto;object-fit:cover}
 .project-dialog.is-poster .project-panel-copy{align-self:center}
-.project-dialog.is-poster .project-preview{width:min(100%,480px);justify-self:center}
+.project-dialog.is-poster .project-preview{max-inline-size:480px}
 .project-dialog.is-poster .project-preview img{aspect-ratio:1;object-fit:contain}
 .motion-on .hero-name.is-visible:not(.is-past)>span{display:block;animation:line-in .48s ease-out calc(var(--reveal-delay,0ms) + 300ms) both}
 .motion-on .profile-image.is-visible:not(.is-past) .profile-crop img{animation:image-in .66s ease-out .44s both}

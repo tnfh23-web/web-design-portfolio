@@ -78,7 +78,6 @@
   .project-panel-scroll{padding:18px}
   .project-panel-head{align-items:center;gap:8px}
   .project-panel-head strong{font-size:13px;min-height:0}
-  .close-work{margin-right:0}
   .clip-button{font-size:12px;min-height:38px;padding-inline:12px}
   .project-panel-body{grid-template-columns:1fr;padding-top:17px;gap:15px}
   .project-preview{grid-row:1;--handle:5px}
