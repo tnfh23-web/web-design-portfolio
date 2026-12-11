@@ -143,7 +143,8 @@
 .work-focus i:last-child{border-left:0}
 .motion-on .work-stage:not(.work-started) :is(.work-focus,.work-labels>span,.work-copy){opacity:0}
 .work-labels{position:absolute;top:var(--reel-center);left:50%;translate:-50% -50%;width:calc(944 * var(--u));display:flex;justify-content:space-between;pointer-events:none;font-size:calc(20 * var(--u));font-weight:700;z-index:3}
-.work-labels span:last-child{text-align:right;max-width:calc(136 * var(--u))}
+.work-labels [data-project-name]{text-align:right;max-width:calc(136 * var(--u))}
+.work-controls{display:none}
 
 .project-dialog{
   position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;overflow:clip;

@@ -1,5 +1,15 @@
 *,*::after,*::before{box-sizing:border-box}
-html{min-width:280px;scrollbar-width:none}
+html{min-width:280px;scrollbar-gutter:stable}
+html::-webkit-scrollbar{width:12px}
+html::-webkit-scrollbar-track{background:var(--paper)}
+html::-webkit-scrollbar-thumb{
+  background:
+    linear-gradient(var(--ink),var(--ink)) center/8px calc(100% - 4px) no-repeat,
+    linear-gradient(var(--ink),var(--ink)) center/4px 100% no-repeat
+}
+@supports not selector(::-webkit-scrollbar){
+  html{scrollbar-width:thin;scrollbar-color:var(--ink) var(--paper)}
+}
 body,h1,h2,h3,p,figure,ul{margin:0}
 ul{padding:0;list-style:none}
 img,svg{display:block}

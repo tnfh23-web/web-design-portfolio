@@ -87,8 +87,13 @@ setupSkills(ui);
 
 const work = document.querySelector('.work-sec');
 const stage = work.querySelector('.work-stage');
+const reel = work.querySelector('.work-reel');
 const rail = work.querySelector('.work-rail');
 const focusFrame = work.querySelector('.work-focus');
+const mobileWork = matchMedia('(max-width: 760px)');
+const previousProject = work.querySelector('[data-work-prev]');
+const nextProject = work.querySelector('[data-work-next]');
+const slidePosition = work.querySelector('.work-position');
 const categoryButtons = [...work.querySelectorAll('[data-category]')];
 const categoryLabel = work.querySelector('[data-project-category]');
 const titleLabel = work.querySelector('[data-project-name]');
@@ -167,7 +172,7 @@ function revealProject(next, first = false) {
     stage.classList.remove('work-intro');
     gsap.set(stage, { '--work-door': 1 });
   }
-  if (!gsap || ui.reducedMotion.matches) {
+  if (!gsap || ui.reducedMotion.matches || mobileWork.matches) {
     showProject(next);
     gsap?.set(stage, { '--work-door': 1 });
     gsap?.set([...labels, description], { clearProps: 'opacity' });
@@ -215,6 +220,9 @@ function selectProject(next) {
   entry.button.tabIndex = 0;
   entry.button.setAttribute('aria-current', 'true');
   work.dataset.project = entry.project.id;
+  slidePosition.textContent = `${String(index + 1).padStart(2, '0')} / ${String(visibleEntries.length).padStart(2, '0')}`;
+  previousProject.disabled = index === 0;
+  nextProject.disabled = index === visibleEntries.length - 1;
   if (stage.classList.contains('work-started')) revealProject(entry);
   else showProject(entry);
 }
@@ -231,6 +239,7 @@ function updateTravel() {
 }
 
 function measure() {
+  if (mobileWork.matches) return;
   const first = visibleEntries[0].button;
   const next = first.getBoundingClientRect().height + parseFloat(getComputedStyle(rail).rowGap);
   if (!next || Math.abs(stride - next) < .01 && trigger) return;
@@ -239,29 +248,65 @@ function measure() {
   paintReel(trigger ? trigger.scroll() - trigger.start : 0);
   if (trigger) ScrollTrigger.refresh();
 }
-measure();
-trigger = ScrollTrigger.create({
-  trigger: work,
-  start: 'top top',
-  end: () => '+=' + (visibleEntries.length - 1) * stride,
-  snap: {
-    snapTo: progress => {
-      const steps = visibleEntries.length - 1;
-      return steps && !ui.reducedMotion.matches ? Math.round(progress * steps) / steps : progress;
+function slideLeft(next) {
+  return visibleEntries[next].button.offsetLeft - visibleEntries[0].button.offsetLeft;
+}
+
+function positionSlide(next) {
+  reel.scrollLeft = slideLeft(next);
+  selectProject(next);
+}
+
+function configureWorkReel() {
+  if (mobileWork.matches) {
+    trigger?.kill();
+    trigger = undefined;
+    rail.style.removeProperty('transform');
+    work.style.removeProperty('--work-travel');
+    stage.classList.add('work-started');
+    if (index >= 0) revealProject(visibleEntries[index]);
+    positionSlide(Math.max(0, index));
+    return;
+  }
+
+  reel.scrollLeft = 0;
+  measure();
+  trigger = ScrollTrigger.create({
+    trigger: work,
+    start: 'top top',
+    end: () => '+=' + (visibleEntries.length - 1) * stride,
+    snap: {
+      snapTo: progress => {
+        const steps = visibleEntries.length - 1;
+        return steps && !ui.reducedMotion.matches ? Math.round(progress * steps) / steps : progress;
+      },
+      directional: false,
+      inertia: false,
+      delay: .14,
+      duration: { min: .18, max: .38 },
+      ease: 'power2.out',
     },
-    directional: false,
-    inertia: false,
-    delay: .14,
-    duration: { min: .18, max: .38 },
-    ease: 'power2.out',
-  },
-  onUpdate(self) { paintReel(self.scroll() - self.start); },
-  onRefresh(self) { paintReel(self.scroll() - self.start); },
+    onUpdate(self) { paintReel(self.scroll() - self.start); },
+    onRefresh(self) { paintReel(self.scroll() - self.start); },
+  });
+}
+
+configureWorkReel();
+mobileWork.addEventListener('change', () => {
+  configureWorkReel();
+  ui.lenis?.resize();
+  ScrollTrigger.refresh();
 });
+reel.addEventListener('scroll', () => {
+  if (!mobileWork.matches || dialog.open || visibleEntries.length < 2) return;
+  const step = slideLeft(1);
+  if (step > 0) selectProject(Math.max(0, Math.min(visibleEntries.length - 1, Math.round(reel.scrollLeft / step))));
+}, { passive: true });
 const reelSize = new ResizeObserver(measure);
 reelSize.observe(stage);
 reelSize.observe(rail);
 ui.observeEntrance([focusFrame], (_, passed) => {
+  if (mobileWork.matches || stage.classList.contains('work-started')) return;
   if (!passed) revealProject(visibleEntries[index], true);
   stage.classList.add('work-started');
 });
@@ -272,6 +317,12 @@ ui.reducedMotion.addEventListener('change', () => {
 function goToProject(next, focus = false) {
   const target = Math.max(0, Math.min(visibleEntries.length - 1, next));
   const button = visibleEntries[target].button;
+  if (mobileWork.matches) {
+    if (focus || ui.reducedMotion.matches) positionSlide(target);
+    else reel.scrollTo({ left: slideLeft(target), behavior: 'smooth' });
+    if (focus) button.focus({ preventScroll: true });
+    return;
+  }
   const y = trigger.start + target * stride;
   trigger.getTween(true)?.kill?.();
   ui.scrollTo(y, {
@@ -304,15 +355,20 @@ function countOnEntrance(event) {
 function selectCategory(next) {
   if (category === next) return;
   // Rewind within the pinned section before shortening it, so the viewport stays on WORK.
-  trigger.getTween(true)?.kill?.();
-  if (trigger.scroll() > trigger.start) ui.scrollTo(trigger.start, { immediate: true, force: true });
+  if (trigger) {
+    trigger.getTween(true)?.kill?.();
+    if (trigger.scroll() > trigger.start) ui.scrollTo(trigger.start, { immediate: true, force: true });
+  }
   clearCurrent();
   index = -1;
   category = next;
   visibleEntries = categories.get(next);
   rail.replaceChildren(...visibleEntries.map(entry => entry.button));
-  updateTravel();
-  paintReel(0);
+  if (mobileWork.matches) positionSlide(0);
+  else {
+    updateTravel();
+    paintReel(0);
+  }
   ui.lenis?.resize();
   ScrollTrigger.refresh();
   for (const button of categoryButtons) {
@@ -333,7 +389,11 @@ for (const button of categoryButtons) {
   button.addEventListener('animationstart', countOnEntrance);
   button.addEventListener('click', () => selectCategory(button.dataset.category));
 }
+previousProject.addEventListener('click', () => goToProject(index - 1));
+nextProject.addEventListener('click', () => goToProject(index + 1));
+
 rail.addEventListener('keydown', event => {
+  if (mobileWork.matches && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) return;
   const amount = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key];
   if (!amount) return;
   event.preventDefault();
@@ -343,6 +403,10 @@ rail.addEventListener('keydown', event => {
 function centerDetailProject(button) {
   const projectIndex = visibleEntries.findIndex(entry => entry.button === button);
   if (projectIndex < 0) return;
+  if (mobileWork.matches) {
+    positionSlide(projectIndex);
+    return;
+  }
   trigger.getTween(true)?.kill?.();
   ui.lenis?.resize();
   const position = Math.round(trigger.start + projectIndex * stride);

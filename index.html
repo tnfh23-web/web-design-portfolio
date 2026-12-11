@@ -182,12 +182,17 @@
               <button type="button" data-category="Clone Coding" data-reveal="line" data-delay="120" aria-pressed="false"><span>Clone Coding</span><sup>[2]</sup></button>
               <button type="button" data-category="Vibe" data-reveal="line" data-delay="160" aria-pressed="false"><span>Vibe</span><sup>[2]</sup></button>
             </div>
-            <p class="work-copy">A Café for Dogs and Their People.<br>A Place to Enjoy a Treat Together.<br>Bringing a Dog-Friendly Brand to the Web.</p>
-            <div class="work-reel" aria-label="세로 프로젝트 목록">
+            <div class="work-reel" id="work-reel" role="group" aria-label="프로젝트 목록" data-lenis-prevent-horizontal>
               <div class="work-rail"></div>
             </div>
             <div class="work-focus" aria-hidden="true"><i></i><i></i></div>
             <div class="work-labels" aria-live="polite" aria-atomic="true"><span data-project-category>Branding</span><span data-project-name>Kumu</span></div>
+            <div class="work-controls" role="group" aria-label="프로젝트 슬라이드 조작">
+              <button type="button" class="work-step" data-work-prev aria-controls="work-reel" aria-label="이전 프로젝트" disabled>‹</button>
+              <span class="work-position">01 / 09</span>
+              <button type="button" class="work-step" data-work-next aria-controls="work-reel" aria-label="다음 프로젝트">›</button>
+            </div>
+            <p class="work-copy">A Café for Dogs and Their People.<br>A Place to Enjoy a Treat Together.<br>Bringing a Dog-Friendly Brand to the Web.</p>
           </div>
           <noscript><p><a href="https://tnfh23-web.github.io/kumu/">쿠무 프로젝트 바로가기</a></p></noscript>
         </div>
