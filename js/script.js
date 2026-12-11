@@ -144,6 +144,7 @@ let stride = 0;
 let index = -1;
 let shown;
 let workMotion;
+let stopWatchingWork;
 let lastFocus;
 let closing = false;
 let panelTimer;
@@ -172,7 +173,7 @@ function revealProject(next, first = false) {
     stage.classList.remove('work-intro');
     gsap.set(stage, { '--work-door': 1 });
   }
-  if (!gsap || ui.reducedMotion.matches || mobileWork.matches) {
+  if (!gsap || ui.reducedMotion.matches) {
     showProject(next);
     gsap?.set(stage, { '--work-door': 1 });
     gsap?.set([...labels, description], { clearProps: 'opacity' });
@@ -182,23 +183,25 @@ function revealProject(next, first = false) {
   const openAt = first ? .12 : .20;
   const copyAt = openAt + (first ? .40 : .13);
   workMotion = gsap.timeline();
-  if (first) {
-    stage.classList.add('work-intro');
-    gsap.set(stage, { '--work-door': 0 });
-    gsap.set([...labels, description], { opacity: 0 });
-  } else {
-    workMotion.to(stage, { '--work-door': .94, duration: openAt, ease: 'sine.inOut' }, 0);
-    workMotion.to([...labels, description], { opacity: 0, duration: .14, ease: 'power1.out' }, 0);
-  }
+  if (first) gsap.set([...labels, description], { opacity: 0 });
+  else workMotion.to([...labels, description], { opacity: 0, duration: .14, ease: 'power1.out' }, 0);
 
-  workMotion.call(() => showProject(next), [], openAt)
-    .to(stage, {
+  workMotion.call(() => showProject(next), [], openAt);
+  if (!mobileWork.matches) {
+    if (first) {
+      stage.classList.add('work-intro');
+      gsap.set(stage, { '--work-door': 0 });
+    } else {
+      workMotion.to(stage, { '--work-door': .94, duration: openAt, ease: 'sine.inOut' }, 0);
+    }
+    workMotion.to(stage, {
       '--work-door': 1,
       duration: first ? .66 : .36,
       ease: first ? 'power2.out' : 'sine.out',
       onComplete: () => stage.classList.remove('work-intro'),
-    }, openAt)
-    .to(labels, { opacity: 1, duration: .29, ease: 'power2.out' }, copyAt)
+    }, openAt);
+  }
+  workMotion.to(labels, { opacity: 1, duration: .29, ease: 'power2.out' }, copyAt)
     .call(() => ui.decodeLines(description, { duration: first ? 850 : 680 }), [], copyAt + .07)
     .to(description, { opacity: 1, duration: .18, ease: 'power1.out' }, copyAt + .07);
 }
@@ -263,8 +266,6 @@ function configureWorkReel() {
     trigger = undefined;
     rail.style.removeProperty('transform');
     work.style.removeProperty('--work-travel');
-    stage.classList.add('work-started');
-    if (index >= 0) revealProject(visibleEntries[index]);
     positionSlide(Math.max(0, index));
     return;
   }
@@ -291,9 +292,26 @@ function configureWorkReel() {
   });
 }
 
+function watchWorkEntrance() {
+  stopWatchingWork?.();
+  if (stage.classList.contains('work-started')) return;
+  const opening = mobileWork.matches && document.querySelector('.opening[open]');
+  if (opening) {
+    opening.addEventListener('close', watchWorkEntrance, { once: true });
+    return;
+  }
+  const anchor = mobileWork.matches ? titleLabel.parentElement : focusFrame;
+  stopWatchingWork = ui.observeEntrance([anchor], (_, passed) => {
+    if (!passed) revealProject(visibleEntries[index], true);
+    stage.classList.add('work-started');
+  });
+}
+
 configureWorkReel();
+watchWorkEntrance();
 mobileWork.addEventListener('change', () => {
   configureWorkReel();
+  watchWorkEntrance();
   ui.lenis?.resize();
   ScrollTrigger.refresh();
 });
@@ -305,11 +323,6 @@ reel.addEventListener('scroll', () => {
 const reelSize = new ResizeObserver(measure);
 reelSize.observe(stage);
 reelSize.observe(rail);
-ui.observeEntrance([focusFrame], (_, passed) => {
-  if (mobileWork.matches || stage.classList.contains('work-started')) return;
-  if (!passed) revealProject(visibleEntries[index], true);
-  stage.classList.add('work-started');
-});
 ui.reducedMotion.addEventListener('change', () => {
   if (ui.reducedMotion.matches && stage.classList.contains('work-started')) revealProject(visibleEntries[index]);
 });

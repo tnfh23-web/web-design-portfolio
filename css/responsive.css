@@ -77,6 +77,7 @@
   .work-rail{position:static;translate:none;display:flex;will-change:auto}
   .work-rail::after{content:"";flex:0 0 calc(var(--work-peek) - var(--work-card-gap))}
   .work-thumb{flex:0 0 calc(100% - var(--work-peek));width:auto;height:auto;aspect-ratio:296/166;scroll-snap-align:start}
+  .work-current .work-details{visibility:visible}
   .work-focus{display:none}
   .work-labels{position:static;translate:none;display:grid;justify-content:start;width:auto;font-size:12px}
   .work-labels [data-project-category]{color:var(--muted);font-weight:400}

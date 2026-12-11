@@ -129,8 +129,10 @@
 .work-details{position:absolute;z-index:1;inset:auto 6px 6px auto;padding:5px 8px;background:var(--ink);color:var(--white);font:600 11px/1.2 var(--sans);white-space:nowrap;visibility:hidden}
 .work-stage.work-started:not(.work-intro) .work-current .work-details{visibility:visible}
 @media(prefers-reduced-motion:reduce){.work-thumb img{transition:none}}
-.work-stage.work-intro .work-reveal img{clip-path:inset(0 calc((1 - var(--work-door,1)) * 50%))}
-.motion-on .work-stage:not(.work-started) .work-reveal img{clip-path:inset(0 50%)}
+@media(width > 760px){
+  .work-stage.work-intro .work-reveal img{clip-path:inset(0 calc((1 - var(--work-door,1)) * 50%))}
+  .motion-on .work-stage:not(.work-started) .work-reveal img{clip-path:inset(0 50%)}
+}
 .work-thumb:focus-visible{outline-offset:-3px}
 .work-focus{
   position:absolute;left:50%;top:var(--reel-center);translate:-50% -50%;

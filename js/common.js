@@ -123,6 +123,10 @@
     }
     connect();
     window.addEventListener('resize', connect, { passive: true });
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', connect);
+    };
   }
 
   function setupEntrances() {
